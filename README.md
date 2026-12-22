@@ -4,7 +4,7 @@
 
 在单张 RTX 4090（`Qwen3-0.6B` FP16，`65K KV`，CUDA Graph ON）上，系统基于**真实生产轨迹 Mooncake FAST'25** 与**多阶段非平稳合成负载**完成端到端实机验证：
 - 在两套真实生产流量（`Tool/Agent 20m` 与 `Conv→Tool 20m`）上，**请求级联合 SLO 达标率（TTFT & TPOT 同时达标）双双夺得全 7 组第 1**（`75.09%`、`74.15%`），超越静态 `Fixed HRRN`（`+2.1 ~ +3.0 pp`）；
-- 相对 5 个**无回滚原生基线**（Naive LLM / Online BO / D-LinUCB / GPTuner* / Rule-Based），**全量 $J_2$ 降低 27%–92%（1.4×–12.4× 优势）**，联合 SLO 达标率领先 **`+6.7 ~ +54.3 pp`**；
+- 相对 5 个**无回滚原生基线**（Naive LLM / Online BO / D-LinUCB / GPTuner* / Rule-Based），**全量 J₂ 降低 27%–92%（1.4×–12.4× 优势）**，联合 SLO 达标率领先 **`+6.7 ~ +54.3 pp`**；
 - 将本文的 **DEB + Watchdog 在线验证回滚门禁** 作为可插拔护栏套给任意外部学习/LLM 基线，可为对手挽回至多 **`+31.4 pp`** 联合 SLO 达标率（`Tool/Agent` 上 **5/5 全正增益**），大幅抑制在线探索失控。
 
 > 本仓库保存最终定稿版源码（来自 `experiments/paper_experiment`，已包含全部记忆优化、回滚消融开关 `--no-verify` 及可配置 ITL 护栏开关 `--token-alpha`）、全部核心实验审计 JSON 与可视化结果图。
@@ -49,9 +49,11 @@ flowchart LR
 ### 1.3 五大核心机制
 
 1. **外生负载特征与 300s 滚动前缀树（[observation.py](online_tuner/observation.py)）**
-   - 构造 6 维外生特征向量 $W_{6d} = [\log(\text{RPS}),\, \log(\bar{L}_{\text{in}}),\, \text{squash}(\text{CV}_{\text{IAT}}),\, \text{squash}(\text{CV}_{L}),\, \text{prefix\_reuse},\, \text{squash}(\text{hot\_kv} / C_{\text{kv}})]$，将“外部流量变化”与“引擎自身配置导致的延迟变化”解耦。
+   - 构造 6 维外生特征向量 `W_6d = [log(RPS), log(mean_input_tokens), squash(CV_IAT), squash(CV_input), prefix_reuse, squash(hot_kv / kv_capacity)]`，将“外部流量变化”与“引擎自身配置导致的延迟变化”解耦。
    - 实时计算单条请求长度归一化首字延迟与窗口综合目标：
-     $$S_i = \frac{\mathrm{TTFT}_i}{1 + L_i / 20000}, \qquad J_2 = \sqrt{\frac{1}{N}\sum_{i=1}^{N} S_i^2}$$
+     ```math
+     S_i = \frac{\mathrm{TTFT}_i}{1 + L_i / 20000}, \qquad J_2 = \sqrt{\frac{1}{N}\sum_{i=1}^{N} S_i^2}
+     ```
      （在真实 trace 离线审计中同时汇报原始 TTFT RMS `j2` 与严格归一化 `j2_norm`、以及请求级联合 SLO 达标率。）
 
 2. **硬件解耦启动探针与无量纲比率（[agent.py](online_tuner/agent.py)）**
@@ -60,11 +62,11 @@ flowchart LR
 
 3. **Tier-1 Watchdog 灾难熔断 + DEB 三层统计验收（[deb.py](online_tuner/deb.py)、[controller.py](online_tuner/controller.py)）**
    - **三项单侧 99% Wilson 下界护栏**（默认门槛 `ALPHA`）：
-     - `token`: ITL $> \text{slo\_ms}$ 的 token 间隔占比 $\le 1\%$（可通过 `--token-alpha` 调整）
-     - `ttft`: $S_i > 2$ 的请求占比 $\le 5\%$
-     - `ret`: 活跃请求被抢占（Retract）占比 $\le 2\%$
-   - **试跑验收规则（DEB）**：支持 `repair`（消除违约且未发生严重 $J_2$ 回归）、`gain`（双合规下 $J_2$ 降幅 $\ge 10\%$）、`non_degraded`（双合规容忍带内保留）、`severity_gain`（双违约下综合违约严重度下降 $\ge 20\%$，或 `ttft` 违约下 $J_2$ 下降 $\ge 20\%$，或抢占风暴大幅缓解 `retract_relief`）。
-   - **相对 $J_2$ 回归天花板**：修复验收要求 $J_{2,\text{new}} \le \max(1.25 J_{2,\text{old}},\, J_{2,\text{old}} + 0.20)$；试跑期间一旦触发 **Watchdog**（ITL 飙升 / 排队斜率发散 / 抢占速率激增）立即中止并回滚。
+     - `token`: ITL > `slo_ms` 的 token 间隔占比 ≤ 1%（可通过 `--token-alpha` 调整）
+     - `ttft`: Sᵢ > 2 的请求占比 ≤ 5%
+     - `ret`: 活跃请求被抢占（Retract）占比 ≤ 2%
+   - **试跑验收规则（DEB）**：支持 `repair`（消除违约且未发生严重 J₂ 回归）、`gain`（双合规下 J₂ 降幅 ≥ 10%）、`non_degraded`（双合规容忍带内保留）、`severity_gain`（双违约下综合违约严重度下降 ≥ 20%，或 `ttft` 违约下 J₂ 下降 ≥ 20%，或抢占风暴大幅缓解 `retract_relief`）。
+   - **相对 J₂ 回归天花板**：修复验收要求 `J2_new ≤ max(1.25 × J2_old, J2_old + 0.20)`；试跑期间一旦触发 **Watchdog**（ITL 飙升 / 排队斜率发散 / 抢占速率激增）立即中止并回滚。
 
 4. **硬件分区情景记忆与异步 Dream 反思（[memory.py](online_tuner/memory.py)、[dream.py](online_tuner/dream.py)）**
    - 基于 41 份历史 `episodes.jsonl` 的经验阈值扫描，将相似度检索收紧为 **`max_dist = 1.75, k = 2`**，并屏蔽旧版无门槛 `history.nearest` 回退，**跨工况噪声从 `37.0%` 降至 `0.0%`（F1 = `1.000`）**。
@@ -72,7 +74,7 @@ flowchart LR
    - 修正 `Dream` 提示词对 `still_breached` 的归因：弱/非结论性回滚不会错误封禁有效旋钮或方向。
 
 5. **公平统一的论文基线矩阵与可逆消融开关（[baselines.py](online_tuner/baselines.py)、[multi_knob_rule.py](online_tuner/multi_knob_rule.py)）**
-   - 接入 4 类论文级基线：`Online BO`（滑动窗口 Optuna-TPE）、`D-LinUCB`（非平稳遗忘因子 $\gamma=0.85$）、`GPTuner*`（VLDB'24 范式：启动 1 次 LLM 知识剪枝 + 3 个热起点 + Coarse-to-Fine BO）、`Naive LLM`（零样本裸大模型），以及动态适配 `ACTIONS` 档位的 `Rule-Based` 多旋钮规则控制器。
+   - 接入 4 类论文级基线：`Online BO`（滑动窗口 Optuna-TPE）、`D-LinUCB`（非平稳遗忘因子 `γ = 0.85`）、`GPTuner*`（VLDB'24 范式：启动 1 次 LLM 知识剪枝 + 3 个热起点 + Coarse-to-Fine BO）、`Naive LLM`（零样本裸大模型），以及动态适配 `ACTIONS` 档位的 `Rule-Based` 多旋钮规则控制器。
    - 提供 **`--no-verify`** 开关：默认开启本文完整 DEB + Watchdog 回滚；传入 `--no-verify` 时基线切换为开环 `DirectApply`（仍保留 30s 真实观测反馈与零 180s 锁死），用于严格对比「无回滚原生基线 vs 接入本文验证回滚门禁」。
 
 ---
@@ -82,8 +84,8 @@ flowchart LR
 所有实验均在 **RTX 4090（`Qwen3-0.6B` FP16，`context_length=16384`，`KV=65536`，`max_running=256`，`chunk=8192`，`max_prefill=16384`，`CUDA Graph ON`，`SLO=100ms`）** 上实机开环回放完成，全部结果组 **`0 失败 / 0 重启`**。LLM 统一使用 `gpt-6.2-sol`。
 
 > **SLO 达标率口径**：
-> - **TTFT SLO 达标率**：$S_i = \mathrm{TTFT}_i / (1 + L_i / 20000) \le 2.0$ 的请求占比；
-> - **Decode TPOT SLO 达标率**：$\mathrm{TPOT}_i \le 100\text{ ms}$ 的请求占比；
+> - **TTFT SLO 达标率**：`S_i = TTFT_i / (1 + L_i / 20000) ≤ 2.0` 的请求占比；
+> - **Decode TPOT SLO 达标率**：`TPOT_i ≤ 100 ms` 的请求占比；
 > - **联合 SLO 达标率（Joint SLO / Goodput）**：单条请求**同时满足** TTFT SLO 与 TPOT SLO 的占比。
 
 ### 2.1 真实生产流量主实验 1：Mooncake Tool/Agent 20m（4,857 reqs）
