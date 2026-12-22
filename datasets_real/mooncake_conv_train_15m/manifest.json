@@ -1,0 +1,35 @@
+{
+  "name": "mooncake_conv_train_15m",
+  "duration_seconds": 900,
+  "requests": 1538,
+  "rate_scale": 0.65,
+  "context_length": 16384,
+  "hash_block_tokens": 512,
+  "token_mapping": "random.Random(\"mooncake-fast25-v1:{namespace}:{block_id}\").randrange(1000,50000)",
+  "mooncake_commit": "a91955fbae25cdc41fbb768bd75700a100e917cf",
+  "sources": {
+    "conversation": {
+      "filename": "conversation_trace.jsonl",
+      "sha256": "b8cbb061a85206d729d91cdc2981f43c9e0d99209dce588d3af5f7934408b9df"
+    },
+    "toolagent": {
+      "filename": "toolagent_trace.jsonl",
+      "sha256": "48a2db1a13d3bc05e6330140c64f604ba366df20d3c9e128b5c35a01c1fa5f71"
+    }
+  },
+  "train_exclusion_conflicting_signatures": 6,
+  "stream_sha256": "54a786395e7cfc7d3b07ed4483e3907d18b61f85b7f59107e806677e5683f4ae",
+  "stages": [
+    {
+      "trace": "conversation",
+      "hash_namespace": "conversation",
+      "start_s": 0,
+      "end_s": 900,
+      "source_start_s": 1200,
+      "source_end_s": 1785.0,
+      "requests": 1538,
+      "excluded_context": 470,
+      "excluded_overlap": 0
+    }
+  ]
+}

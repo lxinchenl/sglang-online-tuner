@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets & local configs
+openai.ini
+*.key
+*.pem
+id_rsa*
+.env
+
+# Large raw traces / run artifacts
+datasets_real/*/stream.jsonl
+datasets_real/mooncake_raw/
+results/*/responses.jsonl
+results/*/lifecycle.tsv
+*.log
+*.zip
+*.rar
+*.tar.gz

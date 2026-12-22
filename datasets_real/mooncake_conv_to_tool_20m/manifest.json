@@ -1,0 +1,46 @@
+{
+  "name": "mooncake_conv_to_tool_20m",
+  "duration_seconds": 1200,
+  "requests": 3366,
+  "rate_scale": 0.65,
+  "context_length": 16384,
+  "hash_block_tokens": 512,
+  "token_mapping": "random.Random(\"mooncake-fast25-v1:{namespace}:{block_id}\").randrange(1000,50000)",
+  "mooncake_commit": "a91955fbae25cdc41fbb768bd75700a100e917cf",
+  "sources": {
+    "conversation": {
+      "filename": "conversation_trace.jsonl",
+      "sha256": "b8cbb061a85206d729d91cdc2981f43c9e0d99209dce588d3af5f7934408b9df"
+    },
+    "toolagent": {
+      "filename": "toolagent_trace.jsonl",
+      "sha256": "48a2db1a13d3bc05e6330140c64f604ba366df20d3c9e128b5c35a01c1fa5f71"
+    }
+  },
+  "train_exclusion_conflicting_signatures": 0,
+  "stream_sha256": "ead76105939242b01790abc0a606fa95e177ddb840f66eac6889cfe767e8957d",
+  "stages": [
+    {
+      "trace": "conversation",
+      "hash_namespace": "conversation",
+      "start_s": 0,
+      "end_s": 600,
+      "source_start_s": 600,
+      "source_end_s": 990.0,
+      "requests": 922,
+      "excluded_context": 331,
+      "excluded_overlap": 0
+    },
+    {
+      "trace": "toolagent",
+      "hash_namespace": "toolagent",
+      "start_s": 600,
+      "end_s": 1200,
+      "source_start_s": 1920,
+      "source_end_s": 2310.0,
+      "requests": 2444,
+      "excluded_context": 254,
+      "excluded_overlap": 0
+    }
+  ]
+}
