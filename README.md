@@ -1,195 +1,196 @@
-# GuardTune: SGLang Online Scheduler Tuner
+<div align="center">
 
-面向 **SGLang** 的**可验证、硬件接地闭环在线调度自调优系统（GuardTune）**：结合 **LLM 推理 Agent + 无量纲硬件标定探针 + 情景记忆与异步 Dream 反思 + 四层统计验收与提交后持续保护门禁**，在非平稳真实生产负载与跨模型尺度下实现零停机、毫秒级热切换的在线调度优化。
+# GuardTune
 
-在单张 **NVIDIA RTX 4090（24 GB，FP16，65K KV Pool，CUDA Graph ON）** 上，基于真实生产轨迹 **Mooncake FAST'25**（`Tool/Agent`、`Conv → Tool` 跨业务漂移及零泄漏冷热迁移）与 **Qwen3-0.6B / Qwen3-4B（6.7× 跨尺度）** 完成全套端到端实机验证（**全部正式实验 0 失败 / 0 重启**，63/63 单元测试通过）：
+### Hardware-Grounded, Verifiable Online LLM Agent Control for Non-Stationary LLM Serving
 
-- **0.6B 同卡同频 8 路主实验（`Tool/Agent 20m`, 4,857 reqs, `2681 MHz`）**：`GuardTune` 双底座包揽冠亚军——直连官方公开 API **`DeepSeek-V4.1-Flash`** 达 **`73.79%`** Joint SLO（较静态 `Fixed HRRN` **`+2.51 pp`**, McNemar $p=2.55\times 10^{-5}$），`GPT-6.2-Sol` 达 **`73.09%`**（$p=0.0024$, $J_2=3.03$）；同一官方 `DeepSeek-V4.1-Flash` 模型在无护栏 `Naive LLM` 下跌至 `29.50%`（$J_2=25.85$），接入 GuardTune 提升 **`+44.29 pp`**、$J_2$ 降低 **`-86.0%`**。
-- **Qwen3-4B 跨尺度完整 7 路对比（`0.18× 20m`, 1,384 reqs, 零重调阈值）**：`GuardTune` 全面登顶——**Joint SLO `54.91%`（#1，较 HRRN `+31.72 pp` / 2.37×，较次优 Rule `+7.66 pp`, $p=1.36\times 10^{-8}$）**、**TPOT SLO `91.33%`（#1）**、**TPOT P99 `182.3 ms`（#1）**、**ITL P99 `114.2 ms`（#1）**。
-- **动态超越静态 Oracle（0.6B 三次重复）**：`GuardTune` 三次均值 **`71.42 ± 1.34%`** 统计显著击败默认 `Fixed HRRN-8192`（`69.98 ± 0.46%`, $p=5.88\times 10^{-6}$）及事后全程最优的 **`Static Oracle HRRN-4096`**（`70.64%`, $p=0.016$），且 $J_2$ 更低（`3.06` vs `3.22`）。
-- **严格单调模块消融 & 四底座稳健收敛**：去掉 Pre-Switch（`-0.84 pp`）、Hardware Probe（`-1.62 pp`）、Verification（`-4.12 pp`, $J_2$ `+88%`）呈严格单调退化；四套异构 LLM 底座（含官方 `DeepSeek-V4.1-Flash`）全部稳定优于 `Fixed HRRN`，控制面每 20 分钟仅耗 **\$0.03–\$0.05**、热切换 IPC 中位延迟仅 **`9–15 ms`**。
+**Closing the Reliability Gap Between LLM Agents and Live Inference Schedulers**
 
-> 完整论文研发过程与实验总结见 [docs/PAPER_SUMMARY.md](docs/PAPER_SUMMARY.md)；8 张 CCF-A / ACL 顶会级独立配图（矢量 PDF + 300 DPI PNG）与一键复现脚本位于 [assets/ccfa_figures/](assets/ccfa_figures/)。
+[English](README.md) | [简体中文](README_zh.md)
 
----
+[![Engine: SGLang](https://img.shields.io/badge/Engine-SGLang%20Hot--Swap-0072B2.svg)](online_tuner/run_chutes.py)
+[![Traces: Mooncake FAST'25](https://img.shields.io/badge/Traces-Mooncake%20FAST'25-009E73.svg)](datasets_real/)
+[![Tests: 63/63 Passing](https://img.shields.io/badge/Tests-63%2F63%20Passing-16a34a.svg)](online_tuner/test_v4_guardrails.py)
+[![Figures: 8 CCF-A PDF/PNG](https://img.shields.io/badge/Figures-8%20Vector%20PDFs-d97706.svg)](assets/ccfa_figures/)
+[![Summary](https://img.shields.io/badge/Paper%20Summary-Markdown-475569.svg)](docs/PAPER_SUMMARY.md)
 
-## 一、系统架构与核心机制
+[Highlights](#key-highlights) • [Motivation](#why-guardtune) • [Architecture](#architecture--mechanisms) • [Results](#empirical-results) • [Quick Start](#quick-start) • [Reproducibility](#reproducing-figures--tests)
 
-### 1.1 闭环控制与四层安全护栏
-
-![GuardTune Online Control Loop](assets/online_control_loop.jpg)
-
-### 1.2 六大核心设计
-
-1. **外生负载特征与 300s 滚动前缀树（[observation.py](online_tuner/observation.py)）**：提取 6 维外生特征 `W_6d = [log(RPS), log(mean_prompt), squash(CV_IAT), squash(CV_prompt), prefix_reuse, squash(hot_kv / kv_cap)]`，将外生流量变化与引擎配置效应解耦，并实时跟踪请求级 Joint SLO 与尾延迟惩罚 $J_2$。
-2. **扣除 Decode 开销的硬件标定预填充预算（[agent.py](online_tuner/agent.py)）**：启动探针实测 `isolated_tpot_ms` 与分块预填充耗时 `prefill_ms_by_tokens`，按 `prefill_step_budget_ms = SLO - min(0.55×SLO, max(0.15×SLO, 4 × isolated_tpot_ms))` 计算硬件目标分块 `hardware_target_chunk`（0.6B 自动锁定 `4096`，4B 首轮一步直跳 `512`），同时充当防过砍下界。
-3. **Pre-Switch 漂移复检（[controller.py](online_tuner/controller.py)）**：在 LLM API 返回后、热切换前复核最新窗口，拦截已过期提案与负载自愈的无效切换。
-4. **DEB + Joint SLO 联合统计验收 & 漂移防饥饿（[deb.py](online_tuner/deb.py)、[controller.py](online_tuner/controller.py)）**：在单侧 99% Wilson 护栏（`token ≤ 1%`, `ttft ≤ 5%`, `ret ≤ 2%`）基础上增加请求级 Joint SLO 回归拦截（`max_drop=4 pp`）、对称 ITL P99 严重度改善判定，并禁止 `LPM/SPF/LOF` 等饥饿倾向切换借负载漂移混过验收。
-5. **Post-Commit 持续 Watchdog + 失败动作冷却（[controller.py](online_tuner/controller.py)）**：策略提交后每 15s 持续监测排队斜率、TTFT 与 Joint SLO，连续 2 窗恶化时**无需等待 LLM API 立即毫秒级回滚**至上一个安全配置，并对重复失败动作施加 300s 冷却（到达漂移时清零）。
-6. **硬件分区情景记忆与异步 Dream 巩固（[memory.py](online_tuner/memory.py)、[dream.py](online_tuner/dream.py)）**：按硬件指纹隔离存储轨迹，严格相似度门槛检索（`max_dist=1.75, k=2`），异步提炼精简 `MEMORY.md`，支持零泄漏跨时间窗热启动迁移。
+</div>
 
 ---
 
-## 二、核心实验结果与顶会配图
+**GuardTune** is a closed-loop online scheduler tuner for **SGLang** that turns general-purpose LLMs into safe, hardware-grounded runtime controllers under non-stationary production workloads. Without restarting the inference server or dropping in-flight requests, GuardTune probes hardware latency curves, proposes six-knob hot-swappable scheduler configurations, validates every change statistically, and continuously guards committed configs against delayed burst starvation.
 
-所有正式实验均在 **RTX 4090（FP16，`context_length=16384`，`KV=65536`，`CUDA Graph ON`，`SLO=100ms`）** 上实机完成，全部 **`0 失败 / 0 重启`**。以下 8 张独立图均提供 **300 DPI PNG 与矢量 PDF**（位于 [assets/ccfa_figures/](assets/ccfa_figures/)）。
+<p align="center">
+  <img src="assets/online_control_loop.jpg" alt="GuardTune Online Control Loop" width="960" />
+</p>
 
-### 2.1 主实验 1：Qwen3-0.6B Mooncake Tool/Agent 20m 同卡 8 路对比（4,857 reqs，`2681 MHz`）
+---
 
-> 审计数据：[results/acl_final/acl_unified_06b_audit.json](results/acl_final/acl_unified_06b_audit.json)（5 个动态对比基线均采用原生无回滚 `--no-verify`）
+## Key Highlights
 
-| 排名 | 方法 | 底座 / 机制 | Joint SLO ↑ | TTFT SLO ↑ | TPOT SLO ↑ | $J_2$ ↓ | ITL P99 (ms) ↓ | TPOT P99 (ms) ↓ | vs GuardTune (DeepSeek) |
+- **+44.3 pp Reliability Rescue on the Exact Same LLM (`DeepSeek-V4.1-Flash`):** On real `Mooncake FAST'25` Tool/Agent traffic (`Qwen3-0.6B`, 4,857 requests, same RTX 4090 @ `2681 MHz`), unguarded `Naive LLM` using official `DeepSeek-V4.1-Flash` collapses to **29.50% Joint SLO** ($J_2 = 25.85$). Wrapping the *exact same model* in GuardTune raises Joint SLO to **73.79%** (**#1 of 8**, +2.51 pp over `Fixed HRRN`, McNemar $p = 2.55 \times 10^{-5}$) while cutting tail risk $J_2$ by **−86.0%** ($3.63$). Both GuardTune backbones (`DeepSeek-V4.1-Flash` **73.79%**, `GPT-6.2-Sol` **73.09%**) finish #1 and #2, beating all five dynamic baselines by **+12.9 to +44.3 pp**.
+- **7-Way Clean Sweep Across Model Scales (`Qwen3-4B`, Zero Threshold Retuning):** Scaling 6.7× to `Qwen3-4B` (`0.18×`, 1,384 requests) with zero controller retuning, GuardTune's decode-aware hardware prefill budget jumps directly from `chunk=8192 → 512` on Attempt 1 (`t = 1.4 min`), achieving **54.91% Joint SLO (#1)** — **2.37×** `Fixed HRRN` (`23.19%`, $p = 2.8 \times 10^{-65}$) and **+7.66 to +27.02 pp** over every dynamic baseline — while sweeping **#1 in TPOT SLO (91.33%)**, **#1 in TPOT P99 (182.3 ms)**, and **#1 in ITL P99 (114.2 ms)**.
+- **Dynamically Surpasses the Hindsight Static Oracle:** Across 3 independent repeats (`14,571` aligned requests), GuardTune (**71.42 ± 1.34%**) significantly outperforms both default `Fixed HRRN-8192` (`69.98 ± 0.46%`, $p = 5.9 \times 10^{-6}$) and the hindsight-optimal static `HRRN-4096` Oracle (`70.64%`, $p = 0.016$) with lower $J_2$ (`3.06` vs. `3.22`) by holding `4096` in steady phases and invoking `Post-Commit Watchdog` burst shedding back to `8192` at `t = 12.6 min`.
+- **Strictly Monotonic Ablations & Backbone-Agnostic Safety:** Removing Pre-Switch Refresh (`−0.84 pp`, $p = 0.0082$), Hardware Probe (`−1.62 pp`, $p = 3.3 \times 10^{-7}$), or Verification (`−4.12 pp`, $p = 9.1 \times 10^{-30}$, $J_2$ **+88%**) degrades performance monotonically. All four heterogeneous LLM backbones (`DeepSeek-V4.1-Flash`, `GPT-6.1-Terra`, `GPT-6.2-Sol`, `GPT-6.1-Sol`) beat `Fixed HRRN`.
+- **Negligible Control-Plane Overhead:** **0 failed requests / 0 server restarts** across all formal runs; median hot-switch IPC latency is **9.2–15.4 ms**, and official `DeepSeek-V4.1-Flash` API control costs **~\$0.05 per 20-minute window** (`5.85 s` median latency).
+
+---
+
+## Why GuardTune?
+
+Deploying unguarded LLM agents or black-box optimizers directly inside a live LLM serving loop fails in four recurring ways:
+
+1. **Uncalibrated Knob Moves:** Without probing the target model/GPU's actual prefill and decode latencies, agents either over-cut concurrency/chunks on small models (`Naive LLM` drops to `29.5%` on `0.6B`) or crawl slowly one rung at a time on larger models (`4B`).
+2. **Proposal Staleness Under Drift:** While an LLM API thinks for 5–25 s, real request arrival rates and prompt mixtures shift; applying a stale proposal degrades an already changed regime.
+3. **Delayed Starvation After Quiet Trials:** Prefix-aware or shortest-first policies (`LPM`/`SPF`) often look great in a quiet 30 s trial window, pass acceptance, and then starve unmatched requests during subsequent burst waves (TTFT P99 exploding past `40–66 s`).
+4. **Backbone Variance:** Aggressive LLM backbones over-explore risky moves while conservative backbones stall at zero commits unless wrapped in continuous post-commit safety guards.
+
+---
+
+## Architecture & Mechanisms
+
+GuardTune controls six runtime-swappable SGLang knobs via `/schedule_policy_switch` (with `--auto-actions` automatically deriving legal rungs from `/server_info`):
+
+| Knob | Role | Active Rungs (65K KV, CG-ON) |
+| :--- | :--- | :--- |
+| `schedule_policy` | Waiting-queue ordering policy | `fcfs`, `spf`, `hrrn`, `lpm`, `lof` |
+| `chunked_prefill_size` | Prefill chunk ceiling bounding decode stall per step | `512` – `8192` |
+| `max_prefill_tokens` | Per-iteration total prefill token budget | `2048` – `16384` |
+| `max_running_requests` | Active decode concurrency cap (KV / retract guard) | `16` – `256` |
+| `enable_mixed_chunk` | Mixed prefill-decode batching (single-GPU default: `True`) | `True`, `False` |
+| `radix_eviction_policy` | RadixCache eviction strategy | `lru`, `lfu` |
+
+### Five Core Control Mechanisms
+
+1. **Exogenous 6-D State & Rolling Prefix Tree ([observation.py](online_tuner/observation.py)):** Tracks `W_6d = [log(RPS), log(mean_prompt), squash(CV_IAT), squash(CV_prompt), prefix_reuse, squash(hot_kv / kv_cap)]` over a 300 s window to separate workload drift from configuration effects, alongside normalized TTFT ($S_i = \mathrm{TTFT}_i / (1 + L_i/20000)$), tail risk ($J_2 = \sqrt{\frac{1}{N}\sum S_i^2}$), and request-level **Joint SLO** ($S_i \le 2.0\text{ s} \land \mathrm{TPOT}_i \le 100\text{ ms}$).
+2. **Decode-Aware Hardware Prefill Step Budget ([agent.py](online_tuner/agent.py)):** Startup probing measures `isolated_tpot_ms` and per-chunk `prefill_ms_by_tokens`, deriving `prefill_step_budget_ms = SLO - min(0.55×SLO, max(0.15×SLO, 4 × isolated_tpot_ms))`. This automatically pins `hardware_target_chunk = 4096` on `0.6B` (protecting against over-cutting) and `512` on `4B` (enabling 1-step direct jumps without manual retuning).
+3. **Pre-Switch Drift Refresh ([controller.py](online_tuner/controller.py)):** Re-evaluates the latest telemetry right before hot-switching to abort self-healed episodes or replan stale proposals once.
+4. **DEB + Joint SLO Statistical Gate & Drift Starvation Guard ([deb.py](online_tuner/deb.py), [controller.py](online_tuner/controller.py)):** Enforces one-sided 99% Wilson lower-bound guards (`token ≤ 1%`, `ttft ≤ 5%`, `ret ≤ 2%`), blocks Joint SLO regressions (`> 4 pp`), enables symmetric ITL P99 `severity_gain` scoring, and prohibits starvation-prone policy switches (`lpm`/`spf`/`lof`) from sneaking through under regime drift.
+5. **Post-Commit Continuous Watchdog, Action Backoff & Episodic Memory ([controller.py](online_tuner/controller.py), [memory.py](online_tuner/memory.py), [dream.py](online_tuner/dream.py)):** Audits committed configs every 15 s and triggers zero-API-wait rollback on two consecutive bad windows (plus 300 s per-action failure cooldown cleared on arrival drift), while hardware-partitioned episodic memory (`max_dist = 1.75, k = 2`) and asynchronous `Dream` consolidation (`MEMORY.md`) support zero-leakage cross-window transfer.
+
+---
+
+## Empirical Results
+
+All formal runs execute on a single **NVIDIA RTX 4090 (24 GB, FP16, 65,536 KV tokens, context 16,384, CUDA Graph Full/Breakable ON, Decode SLO = 100 ms)** with **0 failed requests and 0 server restarts**. All dynamic baselines use native open-loop `--no-verify` unless stated otherwise. Vector PDFs for all 8 figures live in [assets/ccfa_figures/](assets/ccfa_figures/).
+
+### 1. Main Comparison on `Qwen3-0.6B` (Mooncake Tool/Agent 20m, Same Card @ `2681 MHz`)
+
+| Rank | Method | Backbone / Mechanism | Joint SLO ↑ | TTFT SLO ↑ | TPOT SLO ↑ | $J_2$ ↓ | ITL P99 ↓ | TPOT P99 ↓ | McNemar vs. #1 |
 | :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1** | **GuardTune (Ours)** | **DeepSeek-V4.1-Flash (官方)** | **`73.79%`** | `78.16%` | `95.20%` | `3.632` | `124.4` | `128.9` | 冠军基准 (`3 commits, 1 PC回滚`) |
-| **2** | **GuardTune (Ours)** | **GPT-6.2-Sol** | **`73.09%`** | `77.35%` | `94.44%` | **`3.029`** | `124.0` | `142.6` | vs HRRN `+1.81 pp` ($p=0.0024$) |
-| 3 | Fixed HRRN | 静态默认 (`8192`) | `71.28%` | `80.50%` | `90.55%` | `2.673` | `164.5` | `221.9` | `-2.51 pp` ($p=2.55\times 10^{-5}$) |
-| 4 | Multi-Knob Rule | 启发式 AIMD | `60.20%` | `62.67%` | `97.30%` | `8.956` | `99.8` | `118.8` | `-13.59 pp` ($p=1.98\times 10^{-80}$) |
-| 5 | GPTuner-Online | DeepSeek-Flash + BO | `54.23%` | `59.36%` | `94.42%` | `11.320` | `102.7` | `360.5` | `-19.56 pp` ($p=6.33\times 10^{-141}$) |
-| 6 | Contextual Bandit | LinUCB | `54.21%` | `60.24%` | `93.64%` | `7.937` | `138.4` | `242.5` | `-19.58 pp` ($p=5.11\times 10^{-146}$) |
-| 7 | Online BO | Optuna TPE | `54.05%` | `61.68%` | `91.21%` | `10.979` | `108.9` | `533.6` | `-19.74 pp` ($p=1.43\times 10^{-139}$) |
-| 8 | Naive LLM | DeepSeek-Flash (无护栏) | `29.50%` | `31.60%` | `97.57%` | `25.852` | `78.3` | `163.8` | `-44.29 pp` ($p<10^{-300}$) |
+| **1** | **GuardTune (Ours)** | **DeepSeek-V4.1-Flash (Official)** | **`73.79%`** | `78.16%` | `95.20%` | `3.632` | `124.4 ms` | `128.9 ms` | — (`3 commits, 1 PC-RB`) |
+| **2** | **GuardTune (Ours)** | **GPT-6.2-Sol** | **`73.09%`** | `77.35%` | `94.44%` | **`3.029`** | `124.0 ms` | `142.6 ms` | `+1.81 pp` vs. HRRN ($p=0.0024$) |
+| 3 | Fixed HRRN | Static default (`chunk=8192`) | `71.28%` | `80.50%` | `90.55%` | `2.673` | `164.5 ms` | `221.9 ms` | `−2.51 pp` ($p=2.55\times 10^{-5}$) |
+| 4 | Multi-Knob Rule | Heuristic AIMD | `60.20%` | `62.67%` | `97.30%` | `8.956` | `99.8 ms` | `118.8 ms` | `−13.59 pp` ($p=1.98\times 10^{-80}$) |
+| 5 | GPTuner-Online | DeepSeek-Flash + BO | `54.23%` | `59.36%` | `94.42%` | `11.320` | `102.7 ms` | `360.5 ms` | `−19.56 pp` ($p=6.33\times 10^{-141}$) |
+| 6 | Contextual Bandit | Discounted LinUCB | `54.21%` | `60.24%` | `93.64%` | `7.937` | `138.4 ms` | `242.5 ms` | `−19.58 pp` ($p=5.11\times 10^{-146}$) |
+| 7 | Online BO | Sliding Optuna-TPE | `54.05%` | `61.68%` | `91.21%` | `10.979` | `108.9 ms` | `533.6 ms` | `−19.74 pp` ($p=1.43\times 10^{-139}$) |
+| 8 | Naive LLM | DeepSeek-Flash (Unguarded) | `29.50%` | `31.60%` | `97.57%` | `25.852` | `78.3 ms` | `163.8 ms` | `−44.29 pp` ($p<10^{-300}$) |
 
-![Fig 1: Qwen3-0.6B Tool/Agent 8-Way Same-Card Comparison](assets/ccfa_figures/fig1_06b_toolagent_main.png)
+<p align="center">
+  <img src="assets/ccfa_figures/fig1_06b_toolagent_main.png" alt="Figure 1: 0.6B Main Comparison" width="880" />
+</p>
 
----
+### 2. Cross-Scale 7-Way Evaluation on `Qwen3-4B` (`0.18×` 20m, 1,384 reqs, Zero Retuning)
 
-### 2.2 主实验 2：Qwen3-4B 跨尺度完整 7 路对比（`0.18× 20m`, 1,384 reqs，零重调阈值）
+| Rank | Method | Joint SLO ↑ | TPOT SLO ↑ | $J_2$ ↓ | TTFT P99 ↓ | TPOT P99 ↓ | ITL P99 ↓ | McNemar vs. GuardTune |
+| :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1** | **GuardTune (Ours)** | **`54.91%` (#1)** | **`91.33%` (#1)** | `5.663` | `18.63 s` | **`182.3 ms` (#1)** | **`114.2 ms` (#1)** | — |
+| 2 | Multi-Knob Rule | `47.25%` | `89.31%` | `8.650` | `43.35 s` | `259.5 ms` | `120.0 ms` | `−7.66 pp` ($p=1.36\times 10^{-8}$) |
+| 3 | Contextual Bandit | `41.26%` | `76.66%` | `6.358` | `30.68 s` | `1301.4 ms` | `386.7 ms` | `−13.66 pp` ($p=1.46\times 10^{-20}$) |
+| 4 | Naive LLM | `40.61%` | `70.45%` | `4.532` | `17.96 s` | `1346.2 ms` | `163.5 ms` | `−14.31 pp` ($p=1.22\times 10^{-19}$) |
+| 5 | Online BO | `32.23%` | `62.86%` | `6.103` | `28.31 s` | `1876.4 ms` | `272.9 ms` | `−22.69 pp` ($p=1.41\times 10^{-36}$) |
+| 6 | GPTuner-Online | `27.89%` | `66.76%` | `6.663` | `22.79 s` | `2477.2 ms` | `195.2 ms` | `−27.02 pp` ($p=5.59\times 10^{-58}$) |
+| 7 | Fixed HRRN (`8192`) | `23.19%` | `58.09%` | `3.871` | `14.81 s` | `970.4 ms` | `775.8 ms` | `−31.72 pp` ($p=2.84\times 10^{-65}$) |
 
-> 审计数据：[results/acl_final/v4_complete_t1_t4_audit.json](results/acl_final/v4_complete_t1_t4_audit.json)
+<p align="center">
+  <img src="assets/ccfa_figures/fig2_4b_cross_scale_7way.png" alt="Figure 2: Qwen3-4B 7-Way Cross-Scale Comparison" width="880" />
+</p>
 
-| 排名 | 方法 | Joint SLO ↑ | TTFT SLO ↑ | TPOT SLO ↑ | $J_2$ ↓ | TTFT P95 (s) ↓ | TTFT P99 (s) ↓ | TPOT P99 (ms) ↓ | ITL P99 (ms) ↓ | vs GuardTune (McNemar) |
-| :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1** | **GuardTune (Ours)** | **`54.91%` (#1)** | `56.50%` | **`91.33%` (#1)** | `5.663` | `12.15` | `18.63` | **`182.3` (#1)** | **`114.2` (#1)** | 冠军基准 |
-| 2 | Multi-Knob Rule | `47.25%` | `55.56%` | `89.31%` | `8.650` | `15.18` | `43.35` | `259.5` | `120.0` | `-7.66 pp` ($p=1.36\times 10^{-8}$) |
-| 3 | Contextual Bandit | `41.26%` | `58.16%` | `76.66%` | `6.358` | `11.62` | `30.68` | `1301.4` | `386.7` | `-13.66 pp` ($p=1.46\times 10^{-20}$) |
-| 4 | Naive LLM | `40.61%` | `63.87%` | `70.45%` | `4.532` | `10.25` | `17.96` | `1346.2` | `163.5` | `-14.31 pp` ($p=1.22\times 10^{-19}$) |
-| 5 | Online BO | `32.23%` | `64.16%` | `62.86%` | `6.103` | `12.39` | `28.31` | `1876.4` | `272.9` | `-22.69 pp` ($p=1.41\times 10^{-36}$) |
-| 6 | GPTuner-Online | `27.89%` | `56.14%` | `66.76%` | `6.663` | `16.17` | `22.79` | `2477.2` | `195.2` | `-27.02 pp` ($p=5.59\times 10^{-58}$) |
-| 7 | Fixed HRRN (`8192`) | `23.19%` | `51.37%` | `58.09%` | `3.871` | `6.68` | `14.81` | `970.4` | `775.8` | `-31.72 pp` ($p=2.84\times 10^{-65}$) |
+### 3. Repeatability vs. Static Oracle & Strictly Monotonic Component Ablations (`0.6B`, `2620 MHz`)
 
-![Fig 2: Qwen3-4B Cross-Scale 7-Way Comparison](assets/ccfa_figures/fig2_4b_cross_scale_7way.png)
+<p align="center">
+  <img src="assets/ccfa_figures/fig3_06b_repeatability_oracle.png" alt="Figure 3: 3-Run Repeatability and Static Oracle" width="880" />
+</p>
 
----
+<p align="center">
+  <img src="assets/ccfa_figures/fig4_module_ablation.png" alt="Figure 4: Component Ablation Study" width="880" />
+</p>
 
-### 2.3 三次重复稳定性 & 动态超越静态 Oracle（0.6B, `2620 MHz`, $N=14,571$ 对齐）
+### 4. LLM Backbone Sensitivity & Cross-Workload Memory Transfer (`Conv → Tool`)
 
-| 方法 | Joint SLO ↑ | ITL P99 (ms) ↓ | $J_2$ ↓ | 配对显著性 vs GuardTune |
-| :--- | :---: | :---: | :---: | :---: |
-| Fixed HRRN-8192 (`n=3`) | `69.98 ± 0.46%` | `167.8` | `2.819 ± 0.014` | **`+1.44 pp`**, CI `[+0.85, +2.04]`, $p=5.88\times 10^{-6}$ |
-| Static Oracle (HRRN-4096) | `70.64%` | `126.9` | `3.219` | **`+0.78 pp`**, CI `[+0.14, +1.43]`, $p=0.016$ |
-| **GuardTune (`n=3`)** | **`71.42 ± 1.34%`** | `135.9` | **`3.059 ± 0.144`** | 平稳期 `4096` + 突发期 Watchdog 秒级回退 `8192` |
+- **Four Heterogeneous Backbones (`Fig. 5`)**: Official `DeepSeek-V4.1-Flash` (**73.79%**), `GPT-6.1-Terra` (**72.18%**), `GPT-6.2-Sol` (**71.42 ± 1.34%**), and `GPT-6.1-Sol` (**70.02%**) all outperform `Fixed HRRN` (`69.98%`) with bounded tail risk ($J_2 \in [3.06, 3.63]$) and 124–136 ms ITL P99.
+- **Zero-Leakage Cold vs. Warm Transfer (`Fig. 6`, `Conv → Tool`, 3,366 reqs)**: Trained on a non-overlapping 15-minute Conversation window (`mooncake_conv_train_15m`), both Cold (**73.83%**, +2.38 pp, $p=0.0011$) and Warm (**72.99%**, +1.54 pp, $p=0.039$) significantly beat `Fixed HRRN` (`71.45%`), while Warm Start cuts online switches by **−24%** (`17 → 13`), lowers TTFT P95 by **1.5 s**, and drives ITL P99 strictly below the 100 ms SLO (**92.2 ms**, **98.6% TPOT SLO**).
 
-![Fig 3: 3-Run Repeatability and Surpassing Static Oracle](assets/ccfa_figures/fig3_06b_repeatability_oracle.png)
+<p align="center">
+  <img src="assets/ccfa_figures/fig5_backbone_sensitivity.png" alt="Figure 5: LLM Backbone Sensitivity" width="880" />
+</p>
 
----
+<p align="center">
+  <img src="assets/ccfa_figures/fig6_conv_to_tool_cold_warm.png" alt="Figure 6: Conv-to-Tool Drift and Cold vs Warm Transfer" width="880" />
+</p>
 
-### 2.4 核心模块消融（0.6B 同卡, 严格单调）
+### 5. Mechanism Case Studies (Live Timelines)
 
-| 配置 | Joint SLO ↑ | 相比 Full | McNemar $p$ | $J_2$ ↓ | TTFT P95 (s) ↓ |
+<p align="center">
+  <img src="assets/ccfa_figures/fig7_case_study_06b_timeline.png" alt="Figure 7: 0.6B Dynamic Adaptation Timeline" width="880" />
+</p>
+
+<p align="center">
+  <img src="assets/ccfa_figures/fig8_case_study_4b_timeline.png" alt="Figure 8: Qwen3-4B Hardware Grounding and Starvation Guard Timeline" width="880" />
+</p>
+
+<details>
+<summary><b>More Details: Control-Plane Overhead, Full Audit Files, and Additional Synthetic/Sensitivity Results</b></summary>
+
+#### Control-Plane Overhead & API Cost (per 20-Minute Serving Window)
+
+| Setting | API Calls | Prompt / Completion Tokens | Switch IPC P50 | API Latency P50 | Est. Cost (DeepSeek-V3 / 4o-mini) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **GuardTune Full (`n=3` 均值)** | **`71.42%`** | 基准 | — | **`3.059`** | `6.89` |
-| w/o Pre-Switch Refresh | `70.58%` | `-0.84 pp` | `0.0082` (**) | `2.949` | `6.70` |
-| w/o Hardware Probe | `69.80%` | `-1.62 pp` | `3.31e-07` (***) | `3.217` | `7.14` |
-| w/o Verification & Rollback | `67.30%` | **`-4.12 pp`** | `9.09e-30` (***) | **`5.751` (+88%)** | `10.26` |
+| `0.6B` GuardTune (`DeepSeek-V4.1-Flash` Official) | `21` | `137.5K / 13.8K` | **9.16 ms** | **5.85 s** | **\$0.052** |
+| `0.6B` GuardTune (`GPT-6.2-Sol`, 3-run mean) | `16.0` | `192.8K / 11.8K` | `14.7 ms` | `~18 s` | \$0.036–\$0.065 |
+| `4B` GuardTune (`GPT-6.2-Sol`) | `17` | `248.7K / 12.1K` | **11.5 ms** | `~16 s` | \$0.045–\$0.080 |
 
-![Fig 4: Component Ablation Study](assets/ccfa_figures/fig4_module_ablation.png)
+#### Additional Artifacts Included in This Repository
+- **Unified Audit JSONs:** [acl_unified_06b_audit.json](results/acl_final/acl_unified_06b_audit.json), [v4_complete_t1_t4_audit.json](results/acl_final/v4_complete_t1_t4_audit.json), [acl_zero_gpu_analysis.json](results/acl_final/acl_zero_gpu_analysis.json)
+- **Full Development & Paper Summary:** [docs/PAPER_SUMMARY.md](docs/PAPER_SUMMARY.md)
+- **ITL Guard Sensitivity (`1%` vs. `2%`):** [results/mooncake_itl2pct_audit.json](results/mooncake_itl2pct_audit.json)
+- **Multi-Stage Synthetic Drift Benchmarks:** [assets/synthetic_fixed_vs_cold.png](assets/synthetic_fixed_vs_cold.png) & [assets/synthetic_cold_vs_warm_mem_opt.png](assets/synthetic_cold_vs_warm_mem_opt.png)
 
----
-
-### 2.5 四套异构 LLM 底座敏感性（含官方 DeepSeek-V4.1-Flash API）
-
-| Agent 底座 | API 来源 | Joint SLO ↑ | $J_2$ ↓ | ITL P99 (ms) ↓ | TPOT P99 (ms) ↓ | 提交 / Watchdog 回滚 | GPU 均频 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **DeepSeek-V4.1-Flash** | **官方 API** | **`73.79%`** | `3.632` | **`124.4`** | **`128.9`** | `3 / 1 PC + 2 T1` | `2681.5 MHz` |
-| **GPT-6.1-Terra** | 随想网关 | **`72.18%`** | `3.079` | `128.8` | `205.1` | `2 / 2 PC` | `2620.6 MHz` |
-| **GPT-6.2-Sol (`n=3`)** | 随想网关 | **`71.42±1.34%`** | **`3.059`** | `135.9` | `207.0` | `1.3 / 1.0 PC` | `2619.7 MHz` |
-| **GPT-6.1-Sol** | 随想网关 | **`70.02%`** | `3.232` | `126.4` | `176.7` | `2 / 2 PC` | `2620.8 MHz` |
-
-![Fig 5: LLM Backbone Sensitivity](assets/ccfa_figures/fig5_backbone_sensitivity.png)
+</details>
 
 ---
 
-### 2.6 跨业务漂移（`Conv → Tool`）与零泄漏冷热记忆迁移（3,366 reqs, `2680 MHz`）
+## Quick Start
 
-使用与测试集零样本重叠的 `mooncake_conv_train_15m`（1,538 reqs）训练情景记忆与 Dream 笔记，再迁移到 `mooncake_conv_to_tool_20m` 热启动评测：
-
-| 方法 | Joint SLO ↑ | TPOT SLO ↑ | ITL P99 (ms) ↓ | TTFT P95 (s) ↓ | 切换次数 | vs Fixed HRRN (McNemar) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Fixed HRRN-8192 | `71.45%` | `93.20%` | `148.8` | `7.13` | `0` | 基准 |
-| **GuardTune 冷启动** | **`73.83%`** | `97.24%` | `116.4` | `9.95` | `17` | **`+2.38 pp`** ($p=0.0011$) |
-| **GuardTune 热启动（零泄漏迁移）** | **`72.99%`** | **`98.63%`** | **`92.2` (<SLO)** | **`8.46`** | **`13` (-24%)** | **`+1.54 pp`** ($p=0.039$) |
-
-![Fig 6: Cross-Workload Drift and Cold vs. Warm Memory Transfer](assets/ccfa_figures/fig6_conv_to_tool_cold_warm.png)
-
----
-
-### 2.7 动态机制案例剖析 & 控制面成本
-
-**案例剖析 1（0.6B）**：平稳期锁定 `chunk=4096` 紧贴 Oracle 低 ITL 线，第 12.6 分钟 `Post-Commit Watchdog` 零 API 等待秒级回退 `8192` 抵御突发波次，避免无护栏时的 `49.1s` 饥饿尖峰：
-
-![Fig 7: 0.6B Dynamic Adaptation Timeline](assets/ccfa_figures/fig7_case_study_06b_timeline.png)
-
-**案例剖析 2（Qwen3-4B）**：启动探针扣除 4B 解码开销后在第 1.4 分钟首轮**一步直跳 `8192 → 512`**（ITL P99 骤降 `-85%`），同时拦截 `SPF` 饥饿试探，对比 `Multi-Knob Rule` 锁死 LPM 导致的 `66.3s` 饥饿尖峰：
-
-![Fig 8: Qwen3-4B Hardware Grounding and Starvation Guard Timeline](assets/ccfa_figures/fig8_case_study_4b_timeline.png)
-
-**控制面开销（每 20 分钟窗口）**：热切换中位 IPC 延迟仅 **`9.16–15.4 ms`**（0 丢包、0 重启）；官方 `DeepSeek-V4.1-Flash` API 中位响应 **`5.85s`**，20 分钟仅耗 `151.4K` tokens（折算约 **\$0.052**，详见 [results/acl_final/acl_zero_gpu_analysis.json](results/acl_final/acl_zero_gpu_analysis.json)）。
-
----
-
-### 2.8 历史基线补充（合成多阶段漂移 & ITL 2% 灵敏度）
-
-本仓库同时完整保留了早期合成抗-HRRN 负载（`intraday_20m`、`ramp_bursts_20m`、`alternating_15m ABAB`）上的冷热启动对比图（[assets/synthetic_fixed_vs_cold.png](assets/synthetic_fixed_vs_cold.png)、[assets/synthetic_cold_vs_warm_mem_opt.png](assets/synthetic_cold_vs_warm_mem_opt.png)）及 ITL 护栏 1% vs 2% 灵敏度审计（[results/mooncake_itl2pct_audit.json](results/mooncake_itl2pct_audit.json)）。
-
----
-
-## 三、仓库结构
-
-```text
-sglang-online-tuner/
-├── online_tuner/                  # 最终冻结版完整源码（63/63 单元测试通过）
-│   ├── agent.py                   # LLM 调优 Agent、硬件探针与扣除 Decode 的预填充步预算
-│   ├── controller.py              # 闭环控制器、Pre-Switch、Post-Commit Watchdog、冷却与 --no-verify
-│   ├── deb.py                     # Wilson 护栏、Joint SLO 联合验收与对称 ITL 严重度判定
-│   ├── observation.py             # 300s 滚动前缀树与 W_6d 外生特征
-│   ├── memory.py / dream.py       # 硬件分区情景记忆（max_dist=1.75, k=2）与异步 Dream 反思
-│   ├── baselines.py               # Online BO / D-LinUCB / GPTuner* / Naive LLM
-│   ├── multi_knob_rule.py         # 多旋钮规则控制器基线
-│   ├── run_chutes.py              # SGLang 实机回放统一入口（含 --no-verify / --no-probe / --token-alpha）
-│   └── test_*.py                  # 63 项完整单元回归测试套件
-├── assets/
-│   ├── ccfa_figures/              # 8 张独立 CCF-A / ACL 顶会配图（PDF + 300 DPI PNG）与复现脚本
-│   └── *.png                      # 合成负载与历史消融配图
-├── results/
-│   ├── acl_final/                 # 最终 ACL 全套统一审计 JSON（主表、消融、4B 七路、显著性检验、成本）
-│   └── ...                        # 历史批次对比审计 JSON
-├── datasets_real/                 # Mooncake FAST'25 预处理/标定脚本与全部 manifest（含 4B 0.18x 切片）
-└── docs/
-    └── PAPER_SUMMARY.md           # 论文研发历程、全套结果汇总与复现清单
-```
-
----
-
-## 四、快速开始
-
-### 4.1 安装依赖与运行全部 63 项单元测试
+### 1. Install & Run the Full 63-Test Verification Suite
 
 ```bash
+git clone https://github.com/lxinchenl/sglang-online-tuner.git
+cd sglang-online-tuner
 pip install -r requirements.txt
 python -m unittest discover -s online_tuner -t . -p "test_*.py"
 ```
 
-### 4.2 配置 LLM API（支持官方 DeepSeek API 或任意 OpenAI 兼容接口）
+### 2. Configure Your LLM Backend
+
+Supports official **DeepSeek API** or any OpenAI-compatible endpoint (via environment variables or `~/.config/sglang-online-tuner/openai.ini` — never commit keys):
 
 ```bash
 export OPENAI_API_KEY="your-api-key"
 export OPENAI_BASE_URL="https://api.deepseek.com/v1"
 ```
 
-### 4.3 对接已启动的 SGLang 服务运行
+### 3. Prepare Mooncake FAST'25 Traces
+
+Download `conversation_trace.jsonl` and `toolagent_trace.jsonl` from [kvcache-ai/Mooncake](https://github.com/kvcache-ai/Mooncake/tree/a91955fbae25cdc41fbb768bd75700a100e917cf/FAST25-release/traces) and generate the calibrated 20-minute streams using `datasets_real/prepare_mooncake.py` (exact window slices and SHA-256 checksums are recorded in `datasets_real/*/manifest.json`).
+
+### 4. Run Against a Live SGLang Server
 
 ```bash
-# GuardTune（冷启动，完整硬件探针 + DEB/Joint SLO 验收 + Post-Commit Watchdog）
+# GuardTune (Full: Hardware Probe + Pre-Switch + DEB/Joint SLO Gate + Post-Commit Watchdog)
 python -u -m online_tuner.run_chutes \
   --trace datasets_real/mooncake_toolagent_20m/stream.jsonl \
   --root results/run_guardtune \
@@ -199,7 +200,7 @@ python -u -m online_tuner.run_chutes \
   --agent-mode gpt --model deepseek-flash --probe-mixed \
   --memory-dir results/memory_cold
 
-# 消融或原生无回滚基线（可组合 --no-verify / --no-probe / --no-pre-switch-refresh）
+# Ablations & Open-Loop Baselines (--no-verify / --no-probe / --no-pre-switch-refresh)
 python -u -m online_tuner.run_chutes \
   --trace datasets_real/mooncake_toolagent_20m/stream.jsonl \
   --root results/run_gptuner \
@@ -209,4 +210,15 @@ python -u -m online_tuner.run_chutes \
   --agent-mode gptuner --model deepseek-flash --no-verify
 ```
 
-更多基线参数说明详见 [online_tuner/BASELINES_README.md](online_tuner/BASELINES_README.md)。
+See [online_tuner/BASELINES_README.md](online_tuner/BASELINES_README.md) for `bo`, `bandit`, `gptuner`, `naive_llm`, and `rule` configurations.
+
+---
+
+## Reproducing Figures & Tests
+
+- **Repository Layout:** `online_tuner/` (core controller, hardware probe, DEB/Watchdog, memory/Dream, 5 baselines, 63 unit tests) · `assets/ccfa_figures/` (8 publication-grade standalone PDFs + 300 DPI PNGs) · `results/acl_final/` (all unified audit JSONs & paired significance tests) · `datasets_real/` (Mooncake trace preparation & manifests) · `docs/PAPER_SUMMARY.md`.
+- **Regenerate All 8 Publication Figures:** See [assets/ccfa_figures/generate_ccfa_figures.py](assets/ccfa_figures/generate_ccfa_figures.py).
+
+## Acknowledgments
+
+Built on top of [SGLang](https://github.com/sgl-project/sglang) and evaluated on production traces from [Mooncake (FAST'25)](https://github.com/kvcache-ai/Mooncake), with baseline designs adapted from [GPTuner (VLDB'24)](https://github.com/SolidLao/GPTuner) and [auto-tuning-vllm](https://github.com/InseeFrLab/auto-tuning-vllm).
