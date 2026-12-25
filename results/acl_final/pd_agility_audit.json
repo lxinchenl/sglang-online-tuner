@@ -1,0 +1,963 @@
+{
+  "pd_06b_toolagent": {
+    "Fixed HRRN": {
+      "ok": 4857,
+      "fail": 0,
+      "joint_slo_pct": 71.28,
+      "ttft_slo_pct": 80.5,
+      "tpot_slo_pct": 90.55,
+      "j2": 2.673,
+      "goodput_rps": 2.885,
+      "raw_rps": 4.048,
+      "goodput_out_tok_s": 512.8,
+      "raw_out_tok_s": 653.7,
+      "goodput_in_tok_s": 14986.5,
+      "ttft_ms": {
+        "p50": 773.24,
+        "p90": 4405.42,
+        "p95": 5909.92,
+        "p99": 10203.41
+      },
+      "tpot_ms": {
+        "p50": 13.82,
+        "p90": 92.47,
+        "p95": 163.65,
+        "p99": 221.88
+      },
+      "itl_ms": {
+        "p50": 8.8,
+        "p90": 10.55,
+        "p95": 13.26,
+        "p99": 164.52
+      },
+      "e2e_ms": {
+        "p50": 2143.87,
+        "p90": 8109.54,
+        "p95": 10750.7,
+        "p99": 16541.37
+      },
+      "switches": 0,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "llm_calls": 0,
+      "llm_lat_p50_s": null,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    "Multi-Knob Rule": {
+      "ok": 4857,
+      "fail": 0,
+      "joint_slo_pct": 60.2,
+      "ttft_slo_pct": 62.67,
+      "tpot_slo_pct": 97.3,
+      "j2": 8.956,
+      "goodput_rps": 2.437,
+      "raw_rps": 4.048,
+      "goodput_out_tok_s": 412.1,
+      "raw_out_tok_s": 653.7,
+      "goodput_in_tok_s": 13880.9,
+      "ttft_ms": {
+        "p50": 1057.54,
+        "p90": 13120.23,
+        "p95": 21963.76,
+        "p99": 35646.9
+      },
+      "tpot_ms": {
+        "p50": 15.27,
+        "p90": 67.87,
+        "p95": 87.51,
+        "p99": 118.78
+      },
+      "itl_ms": {
+        "p50": 8.98,
+        "p90": 11.47,
+        "p95": 43.11,
+        "p99": 99.77
+      },
+      "e2e_ms": {
+        "p50": 3632.18,
+        "p90": 16215.77,
+        "p95": 22621.77,
+        "p99": 36181.81
+      },
+      "switches": 31,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 31,
+        "p50": 16.17,
+        "p95": 65.76,
+        "max": 69.68
+      },
+      "llm_calls": 0,
+      "llm_lat_p50_s": null,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    "Online BO": {
+      "ok": 4857,
+      "fail": 0,
+      "joint_slo_pct": 54.05,
+      "ttft_slo_pct": 61.68,
+      "tpot_slo_pct": 91.21,
+      "j2": 10.979,
+      "goodput_rps": 2.188,
+      "raw_rps": 4.048,
+      "goodput_out_tok_s": 450.1,
+      "raw_out_tok_s": 653.7,
+      "goodput_in_tok_s": 12093.2,
+      "ttft_ms": {
+        "p50": 1209.72,
+        "p90": 13594.9,
+        "p95": 26475.12,
+        "p99": 52816.74
+      },
+      "tpot_ms": {
+        "p50": 14.79,
+        "p90": 81.49,
+        "p95": 272.54,
+        "p99": 533.61
+      },
+      "itl_ms": {
+        "p50": 9.05,
+        "p90": 11.03,
+        "p95": 19.22,
+        "p99": 108.85
+      },
+      "e2e_ms": {
+        "p50": 3939.07,
+        "p90": 16805.58,
+        "p95": 26714.98,
+        "p99": 52943.73
+      },
+      "switches": 13,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 13,
+        "p50": 13.93,
+        "p95": 95.05,
+        "max": 113.83
+      },
+      "llm_calls": 0,
+      "llm_lat_p50_s": null,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    "Contextual Bandit": {
+      "ok": 4857,
+      "fail": 0,
+      "joint_slo_pct": 54.21,
+      "ttft_slo_pct": 60.24,
+      "tpot_slo_pct": 93.64,
+      "j2": 7.937,
+      "goodput_rps": 2.194,
+      "raw_rps": 4.048,
+      "goodput_out_tok_s": 380.6,
+      "raw_out_tok_s": 653.7,
+      "goodput_in_tok_s": 11509.5,
+      "ttft_ms": {
+        "p50": 1268.73,
+        "p90": 9831.14,
+        "p95": 13847.09,
+        "p99": 37908.47
+      },
+      "tpot_ms": {
+        "p50": 14.3,
+        "p90": 53.5,
+        "p95": 139.39,
+        "p99": 242.49
+      },
+      "itl_ms": {
+        "p50": 9.17,
+        "p90": 12.5,
+        "p95": 33.61,
+        "p99": 138.44
+      },
+      "e2e_ms": {
+        "p50": 3724.8,
+        "p90": 14018.76,
+        "p95": 19000.99,
+        "p99": 38385.76
+      },
+      "switches": 16,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 16,
+        "p50": 12.87,
+        "p95": 52.98,
+        "max": 86.9
+      },
+      "llm_calls": 0,
+      "llm_lat_p50_s": null,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    "GPTuner": {
+      "ok": 4857,
+      "fail": 0,
+      "joint_slo_pct": 54.23,
+      "ttft_slo_pct": 59.36,
+      "tpot_slo_pct": 94.42,
+      "j2": 11.32,
+      "goodput_rps": 2.195,
+      "raw_rps": 4.048,
+      "goodput_out_tok_s": 425.6,
+      "raw_out_tok_s": 653.7,
+      "goodput_in_tok_s": 12091.7,
+      "ttft_ms": {
+        "p50": 1518.96,
+        "p90": 14902.44,
+        "p95": 22302.59,
+        "p99": 50446.61
+      },
+      "tpot_ms": {
+        "p50": 14.03,
+        "p90": 58.63,
+        "p95": 107.18,
+        "p99": 360.54
+      },
+      "itl_ms": {
+        "p50": 9.14,
+        "p90": 11.44,
+        "p95": 35.2,
+        "p99": 102.74
+      },
+      "e2e_ms": {
+        "p50": 4083.03,
+        "p90": 18023.37,
+        "p95": 26240.32,
+        "p99": 50995.31
+      },
+      "switches": 14,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 14,
+        "p50": 11.07,
+        "p95": 13.91,
+        "max": 14.19
+      },
+      "llm_calls": 1,
+      "llm_lat_p50_s": 2.67,
+      "prompt_tokens": 784,
+      "completion_tokens": 635
+    },
+    "Naive LLM": {
+      "ok": 4857,
+      "fail": 0,
+      "joint_slo_pct": 29.5,
+      "ttft_slo_pct": 31.6,
+      "tpot_slo_pct": 97.57,
+      "j2": 25.852,
+      "goodput_rps": 1.194,
+      "raw_rps": 4.048,
+      "goodput_out_tok_s": 196.9,
+      "raw_out_tok_s": 653.7,
+      "goodput_in_tok_s": 6202.7,
+      "ttft_ms": {
+        "p50": 16019.26,
+        "p90": 43791.62,
+        "p95": 52611.81,
+        "p99": 60274.6
+      },
+      "tpot_ms": {
+        "p50": 17.11,
+        "p90": 46.78,
+        "p95": 71.41,
+        "p99": 163.75
+      },
+      "itl_ms": {
+        "p50": 9.66,
+        "p90": 34.19,
+        "p95": 42.6,
+        "p99": 78.28
+      },
+      "e2e_ms": {
+        "p50": 17906.45,
+        "p90": 46943.74,
+        "p95": 56318.07,
+        "p99": 64070.65
+      },
+      "switches": 15,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 15,
+        "p50": 15.89,
+        "p95": 43.22,
+        "max": 44.98
+      },
+      "llm_calls": 29,
+      "llm_lat_p50_s": 1.95,
+      "prompt_tokens": 27438,
+      "completion_tokens": 8763
+    },
+    "GuardTune (DS-Flash)": {
+      "ok": 4857,
+      "fail": 0,
+      "joint_slo_pct": 73.79,
+      "ttft_slo_pct": 78.16,
+      "tpot_slo_pct": 95.2,
+      "j2": 3.632,
+      "goodput_rps": 2.987,
+      "raw_rps": 4.048,
+      "goodput_out_tok_s": 483.5,
+      "raw_out_tok_s": 653.7,
+      "goodput_in_tok_s": 15861.5,
+      "ttft_ms": {
+        "p50": 706.78,
+        "p90": 4921.55,
+        "p95": 7085.19,
+        "p99": 14325.23
+      },
+      "tpot_ms": {
+        "p50": 15.05,
+        "p90": 83.27,
+        "p95": 99.05,
+        "p99": 128.85
+      },
+      "itl_ms": {
+        "p50": 9.03,
+        "p90": 11.01,
+        "p95": 41.26,
+        "p99": 124.45
+      },
+      "e2e_ms": {
+        "p50": 2321.89,
+        "p90": 9103.75,
+        "p95": 12237.1,
+        "p99": 20449.83
+      },
+      "switches": 16,
+      "commits": 3,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 16,
+        "p50": 9.16,
+        "p95": 55.11,
+        "max": 71.74
+      },
+      "llm_calls": 21,
+      "llm_lat_p50_s": 5.85,
+      "prompt_tokens": 137548,
+      "completion_tokens": 13804
+    },
+    "GuardTune (GPT-6.2-Sol)": {
+      "ok": 4857,
+      "fail": 0,
+      "joint_slo_pct": 73.09,
+      "ttft_slo_pct": 77.35,
+      "tpot_slo_pct": 94.44,
+      "j2": 3.029,
+      "goodput_rps": 2.958,
+      "raw_rps": 4.048,
+      "goodput_out_tok_s": 494.5,
+      "raw_out_tok_s": 653.7,
+      "goodput_in_tok_s": 15477.2,
+      "ttft_ms": {
+        "p50": 738.09,
+        "p90": 4762.95,
+        "p95": 6964.18,
+        "p99": 11620.3
+      },
+      "tpot_ms": {
+        "p50": 14.91,
+        "p90": 85.18,
+        "p95": 103.54,
+        "p99": 142.56
+      },
+      "itl_ms": {
+        "p50": 8.97,
+        "p90": 11.03,
+        "p95": 41.0,
+        "p99": 124.04
+      },
+      "e2e_ms": {
+        "p50": 2384.65,
+        "p90": 8731.07,
+        "p95": 11589.75,
+        "p99": 18036.68
+      },
+      "switches": 9,
+      "commits": 2,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 9,
+        "p50": 20.5,
+        "p95": 116.14,
+        "max": 133.26
+      },
+      "llm_calls": 19,
+      "llm_lat_p50_s": 16.53,
+      "prompt_tokens": 241695,
+      "completion_tokens": 21222
+    },
+    "GuardTune (DS-Pro)": {
+      "ok": 4857,
+      "fail": 0,
+      "joint_slo_pct": 72.93,
+      "ttft_slo_pct": 77.33,
+      "tpot_slo_pct": 94.69,
+      "j2": 3.046,
+      "goodput_rps": 2.952,
+      "raw_rps": 4.048,
+      "goodput_out_tok_s": 497.7,
+      "raw_out_tok_s": 653.7,
+      "goodput_in_tok_s": 15327.8,
+      "ttft_ms": {
+        "p50": 732.36,
+        "p90": 4958.77,
+        "p95": 7111.81,
+        "p99": 10932.24
+      },
+      "tpot_ms": {
+        "p50": 14.86,
+        "p90": 82.74,
+        "p95": 101.38,
+        "p99": 167.53
+      },
+      "itl_ms": {
+        "p50": 9.01,
+        "p90": 10.51,
+        "p95": 37.4,
+        "p99": 122.51
+      },
+      "e2e_ms": {
+        "p50": 2360.78,
+        "p90": 8663.47,
+        "p95": 11441.56,
+        "p99": 18258.39
+      },
+      "switches": 15,
+      "commits": 2,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 15,
+        "p50": 10.72,
+        "p95": 46.43,
+        "max": 58.56
+      },
+      "llm_calls": 18,
+      "llm_lat_p50_s": 10.48,
+      "prompt_tokens": 116093,
+      "completion_tokens": 10672
+    }
+  },
+  "pd_4b_toolagent": {
+    "Fixed HRRN": {
+      "ok": 1384,
+      "fail": 0,
+      "joint_slo_pct": 23.19,
+      "ttft_slo_pct": 51.37,
+      "tpot_slo_pct": 58.09,
+      "j2": 3.871,
+      "goodput_rps": 0.268,
+      "raw_rps": 1.153,
+      "goodput_out_tok_s": 67.0,
+      "raw_out_tok_s": 181.9,
+      "goodput_in_tok_s": 1426.5,
+      "ttft_ms": {
+        "p50": 2512.15,
+        "p90": 5292.17,
+        "p95": 6680.58,
+        "p99": 14807.29
+      },
+      "tpot_ms": {
+        "p50": 63.71,
+        "p90": 772.56,
+        "p95": 844.94,
+        "p99": 970.4
+      },
+      "itl_ms": {
+        "p50": 16.07,
+        "p90": 19.46,
+        "p95": 20.72,
+        "p99": 775.81
+      },
+      "e2e_ms": {
+        "p50": 5683.2,
+        "p90": 15273.9,
+        "p95": 19886.65,
+        "p99": 29149.72
+      },
+      "switches": 0,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "llm_calls": 0,
+      "llm_lat_p50_s": null,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    "Multi-Knob Rule": {
+      "ok": 1384,
+      "fail": 0,
+      "joint_slo_pct": 47.25,
+      "ttft_slo_pct": 55.56,
+      "tpot_slo_pct": 89.31,
+      "j2": 8.65,
+      "goodput_rps": 0.545,
+      "raw_rps": 1.153,
+      "goodput_out_tok_s": 47.0,
+      "raw_out_tok_s": 181.9,
+      "goodput_in_tok_s": 3124.4,
+      "ttft_ms": {
+        "p50": 2148.25,
+        "p90": 11771.84,
+        "p95": 15181.93,
+        "p99": 43346.77
+      },
+      "tpot_ms": {
+        "p50": 62.05,
+        "p90": 100.75,
+        "p95": 116.91,
+        "p99": 259.51
+      },
+      "itl_ms": {
+        "p50": 16.97,
+        "p90": 79.03,
+        "p95": 92.23,
+        "p99": 119.97
+      },
+      "e2e_ms": {
+        "p50": 4696.52,
+        "p90": 22871.4,
+        "p95": 29843.26,
+        "p99": 51351.97
+      },
+      "switches": 12,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 12,
+        "p50": 16.09,
+        "p95": 430.85,
+        "max": 758.61
+      },
+      "llm_calls": 0,
+      "llm_lat_p50_s": null,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    "Online BO": {
+      "ok": 1384,
+      "fail": 0,
+      "joint_slo_pct": 32.23,
+      "ttft_slo_pct": 64.16,
+      "tpot_slo_pct": 62.86,
+      "j2": 6.103,
+      "goodput_rps": 0.372,
+      "raw_rps": 1.153,
+      "goodput_out_tok_s": 99.6,
+      "raw_out_tok_s": 181.9,
+      "goodput_in_tok_s": 1887.8,
+      "ttft_ms": {
+        "p50": 1746.68,
+        "p90": 7522.73,
+        "p95": 12387.34,
+        "p99": 28308.93
+      },
+      "tpot_ms": {
+        "p50": 56.34,
+        "p90": 655.12,
+        "p95": 1129.19,
+        "p99": 1876.36
+      },
+      "itl_ms": {
+        "p50": 15.95,
+        "p90": 19.58,
+        "p95": 20.73,
+        "p99": 272.88
+      },
+      "e2e_ms": {
+        "p50": 5656.9,
+        "p90": 15051.04,
+        "p95": 20983.91,
+        "p99": 31757.4
+      },
+      "switches": 13,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 13,
+        "p50": 9.95,
+        "p95": 33.83,
+        "max": 51.72
+      },
+      "llm_calls": 0,
+      "llm_lat_p50_s": null,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    "Contextual Bandit": {
+      "ok": 1384,
+      "fail": 0,
+      "joint_slo_pct": 41.26,
+      "ttft_slo_pct": 58.16,
+      "tpot_slo_pct": 76.66,
+      "j2": 6.358,
+      "goodput_rps": 0.476,
+      "raw_rps": 1.153,
+      "goodput_out_tok_s": 76.6,
+      "raw_out_tok_s": 181.9,
+      "goodput_in_tok_s": 2529.5,
+      "ttft_ms": {
+        "p50": 2033.91,
+        "p90": 7097.81,
+        "p95": 11621.14,
+        "p99": 30676.33
+      },
+      "tpot_ms": {
+        "p50": 59.71,
+        "p90": 365.2,
+        "p95": 839.14,
+        "p99": 1301.44
+      },
+      "itl_ms": {
+        "p50": 16.38,
+        "p90": 20.54,
+        "p95": 68.31,
+        "p99": 386.65
+      },
+      "e2e_ms": {
+        "p50": 5493.3,
+        "p90": 15896.36,
+        "p95": 22650.28,
+        "p99": 33560.4
+      },
+      "switches": 16,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 16,
+        "p50": 10.22,
+        "p95": 714.93,
+        "max": 947.63
+      },
+      "llm_calls": 0,
+      "llm_lat_p50_s": null,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    "GPTuner": {
+      "ok": 1384,
+      "fail": 0,
+      "joint_slo_pct": 27.89,
+      "ttft_slo_pct": 56.14,
+      "tpot_slo_pct": 66.76,
+      "j2": 6.663,
+      "goodput_rps": 0.322,
+      "raw_rps": 1.153,
+      "goodput_out_tok_s": 65.7,
+      "raw_out_tok_s": 181.9,
+      "goodput_in_tok_s": 1715.9,
+      "ttft_ms": {
+        "p50": 1959.01,
+        "p90": 12228.63,
+        "p95": 16171.74,
+        "p99": 22790.27
+      },
+      "tpot_ms": {
+        "p50": 53.45,
+        "p90": 466.97,
+        "p95": 1407.43,
+        "p99": 2477.18
+      },
+      "itl_ms": {
+        "p50": 16.69,
+        "p90": 52.31,
+        "p95": 86.33,
+        "p99": 195.17
+      },
+      "e2e_ms": {
+        "p50": 5909.34,
+        "p90": 20027.26,
+        "p95": 27418.96,
+        "p99": 41505.26
+      },
+      "switches": 15,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 15,
+        "p50": 13.34,
+        "p95": 117.99,
+        "max": 167.94
+      },
+      "llm_calls": 1,
+      "llm_lat_p50_s": 23.0,
+      "prompt_tokens": 725,
+      "completion_tokens": 791
+    },
+    "Naive LLM": {
+      "ok": 1384,
+      "fail": 0,
+      "joint_slo_pct": 40.61,
+      "ttft_slo_pct": 63.87,
+      "tpot_slo_pct": 70.45,
+      "j2": 4.532,
+      "goodput_rps": 0.468,
+      "raw_rps": 1.153,
+      "goodput_out_tok_s": 88.2,
+      "raw_out_tok_s": 181.9,
+      "goodput_in_tok_s": 2253.1,
+      "ttft_ms": {
+        "p50": 1610.03,
+        "p90": 6706.21,
+        "p95": 10249.98,
+        "p99": 17960.15
+      },
+      "tpot_ms": {
+        "p50": 60.94,
+        "p90": 153.67,
+        "p95": 305.62,
+        "p99": 1346.25
+      },
+      "itl_ms": {
+        "p50": 16.6,
+        "p90": 76.48,
+        "p95": 106.26,
+        "p99": 163.51
+      },
+      "e2e_ms": {
+        "p50": 5217.84,
+        "p90": 16415.61,
+        "p95": 22853.78,
+        "p99": 32173.48
+      },
+      "switches": 13,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 13,
+        "p50": 14.87,
+        "p95": 226.17,
+        "max": 395.23
+      },
+      "llm_calls": 13,
+      "llm_lat_p50_s": 17.65,
+      "prompt_tokens": 27966,
+      "completion_tokens": 7428
+    },
+    "GuardTune": {
+      "ok": 1384,
+      "fail": 0,
+      "joint_slo_pct": 54.91,
+      "ttft_slo_pct": 56.5,
+      "tpot_slo_pct": 91.33,
+      "j2": 5.663,
+      "goodput_rps": 0.633,
+      "raw_rps": 1.153,
+      "goodput_out_tok_s": 77.9,
+      "raw_out_tok_s": 181.9,
+      "goodput_in_tok_s": 3095.2,
+      "ttft_ms": {
+        "p50": 1924.71,
+        "p90": 9836.12,
+        "p95": 12154.54,
+        "p99": 18631.42
+      },
+      "tpot_ms": {
+        "p50": 61.57,
+        "p90": 96.43,
+        "p95": 107.37,
+        "p99": 182.33
+      },
+      "itl_ms": {
+        "p50": 17.75,
+        "p90": 82.51,
+        "p95": 94.06,
+        "p99": 114.15
+      },
+      "e2e_ms": {
+        "p50": 5858.07,
+        "p90": 20218.9,
+        "p95": 26194.36,
+        "p99": 37687.8
+      },
+      "switches": 13,
+      "commits": 1,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 13,
+        "p50": 11.52,
+        "p95": 64.93,
+        "max": 68.69
+      },
+      "llm_calls": 17,
+      "llm_lat_p50_s": 17.84,
+      "prompt_tokens": 248740,
+      "completion_tokens": 12069
+    }
+  },
+  "pd_06b_conv2tool": {
+    "Fixed HRRN": {
+      "ok": 3366,
+      "fail": 0,
+      "joint_slo_pct": 71.45,
+      "ttft_slo_pct": 78.19,
+      "tpot_slo_pct": 93.2,
+      "j2": 3.267,
+      "goodput_rps": 2.004,
+      "raw_rps": 2.805,
+      "goodput_out_tok_s": 458.8,
+      "raw_out_tok_s": 583.6,
+      "goodput_in_tok_s": 10712.6,
+      "ttft_ms": {
+        "p50": 723.58,
+        "p90": 5117.31,
+        "p95": 7130.98,
+        "p99": 12356.35
+      },
+      "tpot_ms": {
+        "p50": 12.35,
+        "p90": 56.98,
+        "p95": 144.93,
+        "p99": 207.1
+      },
+      "itl_ms": {
+        "p50": 8.3,
+        "p90": 10.33,
+        "p95": 11.55,
+        "p99": 148.8
+      },
+      "e2e_ms": {
+        "p50": 2816.79,
+        "p90": 9006.66,
+        "p95": 12033.6,
+        "p99": 18487.21
+      },
+      "switches": 0,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "llm_calls": 0,
+      "llm_lat_p50_s": null,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    "GuardTune Cold": {
+      "ok": 3366,
+      "fail": 0,
+      "joint_slo_pct": 73.83,
+      "ttft_slo_pct": 75.97,
+      "tpot_slo_pct": 97.24,
+      "j2": 3.862,
+      "goodput_rps": 2.071,
+      "raw_rps": 2.805,
+      "goodput_out_tok_s": 445.6,
+      "raw_out_tok_s": 583.6,
+      "goodput_in_tok_s": 11123.0,
+      "ttft_ms": {
+        "p50": 716.41,
+        "p90": 6498.29,
+        "p95": 9949.64,
+        "p99": 13876.12
+      },
+      "tpot_ms": {
+        "p50": 13.29,
+        "p90": 65.68,
+        "p95": 88.59,
+        "p99": 116.87
+      },
+      "itl_ms": {
+        "p50": 8.46,
+        "p90": 10.48,
+        "p95": 18.92,
+        "p99": 116.44
+      },
+      "e2e_ms": {
+        "p50": 2987.47,
+        "p90": 10446.18,
+        "p95": 13146.27,
+        "p99": 20411.62
+      },
+      "switches": 17,
+      "commits": 2,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 17,
+        "p50": 13.1,
+        "p95": 133.61,
+        "max": 141.36
+      },
+      "llm_calls": 12,
+      "llm_lat_p50_s": 5.57,
+      "prompt_tokens": 79526,
+      "completion_tokens": 10062
+    },
+    "GuardTune Warm": {
+      "ok": 3366,
+      "fail": 0,
+      "joint_slo_pct": 72.99,
+      "ttft_slo_pct": 74.33,
+      "tpot_slo_pct": 98.63,
+      "j2": 3.874,
+      "goodput_rps": 2.047,
+      "raw_rps": 2.805,
+      "goodput_out_tok_s": 441.6,
+      "raw_out_tok_s": 583.6,
+      "goodput_in_tok_s": 11003.9,
+      "ttft_ms": {
+        "p50": 778.12,
+        "p90": 6020.61,
+        "p95": 8457.88,
+        "p99": 15333.9
+      },
+      "tpot_ms": {
+        "p50": 13.59,
+        "p90": 56.26,
+        "p95": 73.85,
+        "p99": 114.66
+      },
+      "itl_ms": {
+        "p50": 8.55,
+        "p90": 10.64,
+        "p95": 37.4,
+        "p99": 92.19
+      },
+      "e2e_ms": {
+        "p50": 3044.26,
+        "p90": 10194.69,
+        "p95": 13269.17,
+        "p99": 22448.88
+      },
+      "switches": 13,
+      "commits": 0,
+      "restarts": 0,
+      "switch_ack_ms": {
+        "count": 13,
+        "p50": 7.59,
+        "p95": 25.93,
+        "max": 42.87
+      },
+      "llm_calls": 15,
+      "llm_lat_p50_s": 3.76,
+      "prompt_tokens": 102979,
+      "completion_tokens": 11225
+    }
+  },
+  "cold_start_seconds": {
+    "0.6B_ds_pro": 42,
+    "0.6B_ds_flash": 56,
+    "4B_batch": 66
+  }
+}

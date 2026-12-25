@@ -1,0 +1,1641 @@
+{
+  "runs": {
+    "xconfig_slo50_fixed": {
+      "ok": 2885,
+      "planned": 2885,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 50.0,
+      "joint_slo_pct": 71.92,
+      "ttft_slo_pct": 87.76,
+      "tpot_slo_pct": 83.95,
+      "j2": 1.862,
+      "goodput_rps": 2.882,
+      "goodput_out_tok_s": 551.3,
+      "ttft_ms": {
+        "p50": 690.61,
+        "p90": 3077.62,
+        "p95": 4356.89,
+        "p99": 7100.13
+      },
+      "tpot_ms": {
+        "p50": 13.48,
+        "p90": 111.32,
+        "p95": 162.71,
+        "p99": 223.09
+      },
+      "itl_ms": {
+        "p50": 8.64,
+        "p90": 10.26,
+        "p95": 11.14,
+        "p99": 161.85
+      },
+      "e2e_ms": {
+        "p50": 1638.3,
+        "p90": 7212.41,
+        "p95": 8968.12,
+        "p99": 13478.26
+      },
+      "clk": 2729.3,
+      "temp": 66.0,
+      "switches": 0,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": null,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "llm_lat_p50_s": null,
+      "committed_configs": [],
+      "switch_trace": []
+    },
+    "xconfig_slo50_guardtune": {
+      "ok": 2885,
+      "planned": 2885,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 50.0,
+      "joint_slo_pct": 70.33,
+      "ttft_slo_pct": 87.14,
+      "tpot_slo_pct": 82.25,
+      "j2": 2.101,
+      "goodput_rps": 2.818,
+      "goodput_out_tok_s": 546.9,
+      "ttft_ms": {
+        "p50": 676.14,
+        "p90": 3348.56,
+        "p95": 4954.17,
+        "p99": 7407.57
+      },
+      "tpot_ms": {
+        "p50": 14.2,
+        "p90": 77.52,
+        "p95": 151.84,
+        "p99": 202.19
+      },
+      "itl_ms": {
+        "p50": 8.75,
+        "p90": 10.39,
+        "p95": 24.92,
+        "p99": 138.38
+      },
+      "e2e_ms": {
+        "p50": 1775.74,
+        "p90": 7501.96,
+        "p95": 9421.47,
+        "p99": 15176.1
+      },
+      "clk": 2729.7,
+      "temp": 66.0,
+      "switches": 12,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": 8.4,
+      "llm_calls": 14,
+      "llm_err": 0,
+      "llm_lat_p50_s": 3.83,
+      "committed_configs": [],
+      "switch_trace": [
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 8192
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 8192
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 8192
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 8192
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 8192
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 8192
+        }
+      ]
+    },
+    "xconfig_adv_lpm_fixed": {
+      "ok": 2885,
+      "planned": 2885,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 68.77,
+      "ttft_slo_pct": 68.84,
+      "tpot_slo_pct": 99.86,
+      "j2": 8.134,
+      "goodput_rps": 2.756,
+      "goodput_out_tok_s": 460.1,
+      "ttft_ms": {
+        "p50": 908.98,
+        "p90": 13481.19,
+        "p95": 20889.69,
+        "p99": 32550.87
+      },
+      "tpot_ms": {
+        "p50": 15.9,
+        "p90": 58.98,
+        "p95": 69.99,
+        "p99": 85.85
+      },
+      "itl_ms": {
+        "p50": 8.98,
+        "p90": 11.45,
+        "p95": 48.45,
+        "p99": 82.97
+      },
+      "e2e_ms": {
+        "p50": 3154.57,
+        "p90": 15357.21,
+        "p95": 21509.0,
+        "p99": 32573.28
+      },
+      "clk": 2728.7,
+      "temp": 65.0,
+      "switches": 0,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": null,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "llm_lat_p50_s": null,
+      "committed_configs": [],
+      "switch_trace": []
+    },
+    "xconfig_adv_lpm_guardtune": {
+      "ok": 2885,
+      "planned": 2885,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 74.07,
+      "ttft_slo_pct": 74.14,
+      "tpot_slo_pct": 99.24,
+      "j2": 6.787,
+      "goodput_rps": 2.968,
+      "goodput_out_tok_s": 469.7,
+      "ttft_ms": {
+        "p50": 798.02,
+        "p90": 7109.05,
+        "p95": 12265.62,
+        "p99": 33676.33
+      },
+      "tpot_ms": {
+        "p50": 15.98,
+        "p90": 60.4,
+        "p95": 72.81,
+        "p99": 93.85
+      },
+      "itl_ms": {
+        "p50": 9.02,
+        "p90": 11.85,
+        "p95": 49.53,
+        "p99": 84.39
+      },
+      "e2e_ms": {
+        "p50": 2675.94,
+        "p90": 11766.53,
+        "p95": 17268.23,
+        "p99": 35275.02
+      },
+      "clk": 2729.1,
+      "temp": 65.0,
+      "switches": 9,
+      "commits": 1,
+      "post_commit_rollbacks": 1,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": 12.33,
+      "llm_calls": 8,
+      "llm_err": 0,
+      "llm_lat_p50_s": 7.06,
+      "committed_configs": [
+        {
+          "schedule_policy": "hrrn",
+          "chunked_prefill_size": 2048,
+          "max_prefill_tokens": 16384,
+          "max_running_requests": 256,
+          "enable_mixed_chunk": true,
+          "radix_eviction_policy": "lru"
+        }
+      ],
+      "switch_trace": [
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "Old-refresh",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "New1",
+          "pol": "spf",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "post_commit_rollback",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "New1",
+          "pol": "spf",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "lpm",
+          "chunk": 2048
+        }
+      ]
+    },
+    "sweep_045_fixed": {
+      "ok": 2024,
+      "planned": 2024,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 80.88,
+      "ttft_slo_pct": 99.11,
+      "tpot_slo_pct": 81.72,
+      "j2": 0.81,
+      "goodput_rps": 2.274,
+      "goodput_out_tok_s": 440.8,
+      "ttft_ms": {
+        "p50": 565.31,
+        "p90": 1062.49,
+        "p95": 1294.95,
+        "p99": 2822.93
+      },
+      "tpot_ms": {
+        "p50": 19.93,
+        "p90": 160.72,
+        "p95": 182.07,
+        "p99": 240.52
+      },
+      "itl_ms": {
+        "p50": 6.61,
+        "p90": 9.7,
+        "p95": 10.15,
+        "p99": 163.26
+      },
+      "e2e_ms": {
+        "p50": 1383.54,
+        "p90": 4861.23,
+        "p95": 5821.46,
+        "p99": 9435.78
+      },
+      "clk": 2715.5,
+      "temp": 66.0,
+      "switches": 0,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": null,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "llm_lat_p50_s": null,
+      "committed_configs": [],
+      "switch_trace": []
+    },
+    "sweep_045_rule": {
+      "ok": 2024,
+      "planned": 2024,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 89.28,
+      "ttft_slo_pct": 95.7,
+      "tpot_slo_pct": 93.58,
+      "j2": 1.319,
+      "goodput_rps": 2.51,
+      "goodput_out_tok_s": 428.7,
+      "ttft_ms": {
+        "p50": 451.08,
+        "p90": 1478.14,
+        "p95": 2193.56,
+        "p99": 5419.07
+      },
+      "tpot_ms": {
+        "p50": 25.59,
+        "p90": 89.1,
+        "p95": 107.12,
+        "p99": 170.81
+      },
+      "itl_ms": {
+        "p50": 6.63,
+        "p90": 9.99,
+        "p95": 11.54,
+        "p99": 106.88
+      },
+      "e2e_ms": {
+        "p50": 1493.88,
+        "p90": 5188.12,
+        "p95": 6178.94,
+        "p99": 11010.71
+      },
+      "clk": 2715.2,
+      "temp": 65.0,
+      "switches": 15,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": 12.24,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "llm_lat_p50_s": null,
+      "committed_configs": [],
+      "switch_trace": [
+        {
+          "reason": "A1:lpm(high_hit+queue)",
+          "pol": "lpm",
+          "chunk": 8192
+        },
+        {
+          "reason": "A3:eviction->lfu",
+          "pol": "lpm",
+          "chunk": 8192
+        },
+        {
+          "reason": "A3:tighten_concurrency(256->128)",
+          "pol": "lpm",
+          "chunk": 8192
+        },
+        {
+          "reason": "A2:tighten_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A3:expand_concurrency(128->256)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        }
+      ]
+    },
+    "sweep_045_naive": {
+      "ok": 2024,
+      "planned": 2024,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 95.85,
+      "ttft_slo_pct": 98.27,
+      "tpot_slo_pct": 97.58,
+      "j2": 1.002,
+      "goodput_rps": 2.694,
+      "goodput_out_tok_s": 431.1,
+      "ttft_ms": {
+        "p50": 406.75,
+        "p90": 1416.05,
+        "p95": 2041.7,
+        "p99": 3720.02
+      },
+      "tpot_ms": {
+        "p50": 23.19,
+        "p90": 63.82,
+        "p95": 81.71,
+        "p99": 138.36
+      },
+      "itl_ms": {
+        "p50": 6.86,
+        "p90": 13.71,
+        "p95": 38.12,
+        "p99": 79.47
+      },
+      "e2e_ms": {
+        "p50": 1424.54,
+        "p90": 5232.15,
+        "p95": 6498.96,
+        "p99": 11453.28
+      },
+      "clk": 2711.6,
+      "temp": 66.0,
+      "switches": 6,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": 13.9,
+      "llm_calls": 11,
+      "llm_err": 0,
+      "llm_lat_p50_s": 2.68,
+      "committed_configs": [],
+      "switch_trace": [
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 1024
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "spf",
+          "chunk": 512
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "spf",
+          "chunk": 2048
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 1024
+        }
+      ]
+    },
+    "sweep_045_guardtune": {
+      "ok": 2024,
+      "planned": 2024,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 92.39,
+      "ttft_slo_pct": 99.16,
+      "tpot_slo_pct": 93.23,
+      "j2": 0.781,
+      "goodput_rps": 2.597,
+      "goodput_out_tok_s": 441.5,
+      "ttft_ms": {
+        "p50": 432.26,
+        "p90": 1014.3,
+        "p95": 1363.3,
+        "p99": 2692.82
+      },
+      "tpot_ms": {
+        "p50": 25.64,
+        "p90": 91.35,
+        "p95": 104.96,
+        "p99": 170.83
+      },
+      "itl_ms": {
+        "p50": 6.7,
+        "p90": 9.76,
+        "p95": 10.93,
+        "p99": 116.68
+      },
+      "e2e_ms": {
+        "p50": 1427.34,
+        "p90": 4961.47,
+        "p95": 5886.49,
+        "p99": 9807.55
+      },
+      "clk": 2715.7,
+      "temp": 66.0,
+      "switches": 6,
+      "commits": 2,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": 5.36,
+      "llm_calls": 9,
+      "llm_err": 0,
+      "llm_lat_p50_s": 5.35,
+      "committed_configs": [
+        {
+          "schedule_policy": "hrrn",
+          "chunked_prefill_size": 4096,
+          "max_prefill_tokens": 8192,
+          "max_running_requests": 256,
+          "enable_mixed_chunk": true,
+          "radix_eviction_policy": "lru"
+        },
+        {
+          "schedule_policy": "hrrn",
+          "chunked_prefill_size": 4096,
+          "max_prefill_tokens": 4096,
+          "max_running_requests": 256,
+          "enable_mixed_chunk": true,
+          "radix_eviction_policy": "lru"
+        }
+      ],
+      "switch_trace": [
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 4096
+        }
+      ]
+    },
+    "sweep_065_fixed": {
+      "ok": 2885,
+      "planned": 2885,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 75.94,
+      "ttft_slo_pct": 86.79,
+      "tpot_slo_pct": 88.84,
+      "j2": 1.972,
+      "goodput_rps": 3.043,
+      "goodput_out_tok_s": 552.9,
+      "ttft_ms": {
+        "p50": 681.49,
+        "p90": 3243.24,
+        "p95": 4862.31,
+        "p99": 7446.78
+      },
+      "tpot_ms": {
+        "p50": 13.89,
+        "p90": 116.04,
+        "p95": 167.86,
+        "p99": 222.25
+      },
+      "itl_ms": {
+        "p50": 8.7,
+        "p90": 10.24,
+        "p95": 11.04,
+        "p99": 162.87
+      },
+      "e2e_ms": {
+        "p50": 1731.03,
+        "p90": 7360.75,
+        "p95": 9091.87,
+        "p99": 14064.71
+      },
+      "clk": 2728.9,
+      "temp": 66.0,
+      "switches": 0,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": null,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "llm_lat_p50_s": null,
+      "committed_configs": [],
+      "switch_trace": []
+    },
+    "sweep_065_rule": {
+      "ok": 2885,
+      "planned": 2885,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 69.29,
+      "ttft_slo_pct": 72.06,
+      "tpot_slo_pct": 96.15,
+      "j2": 5.946,
+      "goodput_rps": 2.776,
+      "goodput_out_tok_s": 473.7,
+      "ttft_ms": {
+        "p50": 714.09,
+        "p90": 7643.68,
+        "p95": 13801.06,
+        "p99": 27392.21
+      },
+      "tpot_ms": {
+        "p50": 15.51,
+        "p90": 76.17,
+        "p95": 95.37,
+        "p99": 126.24
+      },
+      "itl_ms": {
+        "p50": 8.78,
+        "p90": 10.59,
+        "p95": 39.06,
+        "p99": 107.95
+      },
+      "e2e_ms": {
+        "p50": 2772.46,
+        "p90": 11451.13,
+        "p95": 16233.46,
+        "p99": 27674.45
+      },
+      "clk": 2730.7,
+      "temp": 66.0,
+      "switches": 17,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": 14.81,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "llm_lat_p50_s": null,
+      "committed_configs": [],
+      "switch_trace": [
+        {
+          "reason": "A2:tighten_chunk(4096); A3:eviction->lfu",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "A1:lpm(high_hit+queue)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A3:tighten_concurrency(256->128)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A1:spf(queue_burst); A2:relax_chunk(4096); A3:tighten_concurrency(128->64)",
+          "pol": "spf",
+          "chunk": 4096
+        },
+        {
+          "reason": "A1:lpm(high_hit+queue); A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A1:spf(queue_burst)",
+          "pol": "spf",
+          "chunk": 4096
+        },
+        {
+          "reason": "A1:lpm(high_hit+queue); A2:tighten_chunk(2048); A3:tighten_concurrency(64->32)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A3:tighten_concurrency(32->16)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        }
+      ]
+    },
+    "sweep_065_naive": {
+      "ok": 2885,
+      "planned": 2885,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 70.88,
+      "ttft_slo_pct": 78.72,
+      "tpot_slo_pct": 91.85,
+      "j2": 3.443,
+      "goodput_rps": 2.84,
+      "goodput_out_tok_s": 490.2,
+      "ttft_ms": {
+        "p50": 657.01,
+        "p90": 5081.89,
+        "p95": 7902.97,
+        "p99": 14135.08
+      },
+      "tpot_ms": {
+        "p50": 16.55,
+        "p90": 83.27,
+        "p95": 158.83,
+        "p99": 425.89
+      },
+      "itl_ms": {
+        "p50": 8.99,
+        "p90": 11.0,
+        "p95": 37.97,
+        "p99": 94.28
+      },
+      "e2e_ms": {
+        "p50": 2138.63,
+        "p90": 9121.36,
+        "p95": 11751.37,
+        "p99": 21190.19
+      },
+      "clk": 2730.7,
+      "temp": 66.0,
+      "switches": 8,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": 6.46,
+      "llm_calls": 17,
+      "llm_err": 0,
+      "llm_lat_p50_s": 2.98,
+      "committed_configs": [],
+      "switch_trace": [
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 1024
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 512
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 1024
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 1024
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "spf",
+          "chunk": 1024
+        }
+      ]
+    },
+    "sweep_065_guardtune": {
+      "ok": 2885,
+      "planned": 2885,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 80.1,
+      "ttft_slo_pct": 84.4,
+      "tpot_slo_pct": 95.22,
+      "j2": 2.304,
+      "goodput_rps": 3.21,
+      "goodput_out_tok_s": 532.7,
+      "ttft_ms": {
+        "p50": 657.92,
+        "p90": 3656.99,
+        "p95": 5432.68,
+        "p99": 8633.52
+      },
+      "tpot_ms": {
+        "p50": 15.35,
+        "p90": 82.31,
+        "p95": 98.58,
+        "p99": 135.58
+      },
+      "itl_ms": {
+        "p50": 8.81,
+        "p90": 10.57,
+        "p95": 36.18,
+        "p99": 121.85
+      },
+      "e2e_ms": {
+        "p50": 1934.84,
+        "p90": 7936.17,
+        "p95": 9932.31,
+        "p99": 16034.72
+      },
+      "clk": 2729.7,
+      "temp": 66.0,
+      "switches": 13,
+      "commits": 0,
+      "post_commit_rollbacks": 1,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": 10.5,
+      "llm_calls": 10,
+      "llm_err": 0,
+      "llm_lat_p50_s": 5.56,
+      "committed_configs": [],
+      "switch_trace": [
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "post_commit_rollback",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 4096
+        }
+      ]
+    },
+    "sweep_080_fixed": {
+      "ok": 3594,
+      "planned": 3594,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 39.23,
+      "ttft_slo_pct": 40.73,
+      "tpot_slo_pct": 96.38,
+      "j2": 11.009,
+      "goodput_rps": 1.958,
+      "goodput_out_tok_s": 307.1,
+      "ttft_ms": {
+        "p50": 3577.02,
+        "p90": 18045.78,
+        "p95": 25080.45,
+        "p99": 39951.17
+      },
+      "tpot_ms": {
+        "p50": 13.56,
+        "p90": 40.09,
+        "p95": 74.88,
+        "p99": 190.51
+      },
+      "itl_ms": {
+        "p50": 9.63,
+        "p90": 11.03,
+        "p95": 22.38,
+        "p99": 167.31
+      },
+      "e2e_ms": {
+        "p50": 5963.94,
+        "p90": 21367.17,
+        "p95": 29269.91,
+        "p99": 46328.96
+      },
+      "clk": 2729.1,
+      "temp": 66.0,
+      "switches": 0,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": null,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "llm_lat_p50_s": null,
+      "committed_configs": [],
+      "switch_trace": []
+    },
+    "sweep_080_rule": {
+      "ok": 3594,
+      "planned": 3594,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 21.31,
+      "ttft_slo_pct": 21.84,
+      "tpot_slo_pct": 97.3,
+      "j2": 32.878,
+      "goodput_rps": 1.064,
+      "goodput_out_tok_s": 184.0,
+      "ttft_ms": {
+        "p50": 26088.81,
+        "p90": 50274.66,
+        "p95": 54335.84,
+        "p99": 76743.25
+      },
+      "tpot_ms": {
+        "p50": 14.69,
+        "p90": 59.03,
+        "p95": 86.0,
+        "p99": 134.83
+      },
+      "itl_ms": {
+        "p50": 9.71,
+        "p90": 14.25,
+        "p95": 52.41,
+        "p99": 109.09
+      },
+      "e2e_ms": {
+        "p50": 27858.08,
+        "p90": 53022.27,
+        "p95": 58737.55,
+        "p99": 77293.12
+      },
+      "clk": 2729.1,
+      "temp": 66.0,
+      "switches": 22,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": 35.97,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "llm_lat_p50_s": null,
+      "committed_configs": [],
+      "switch_trace": [
+        {
+          "reason": "A1:lpm(high_hit+queue); A3:eviction->lfu",
+          "pol": "lpm",
+          "chunk": 8192
+        },
+        {
+          "reason": "A2:tighten_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A1:spf(queue_burst)",
+          "pol": "spf",
+          "chunk": 4096
+        },
+        {
+          "reason": "A1:lpm(high_hit+queue); A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A3:tighten_concurrency(256->128)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A1:spf(queue_burst); A3:tighten_concurrency(128->64)",
+          "pol": "spf",
+          "chunk": 4096
+        },
+        {
+          "reason": "A1:lpm(high_hit+queue); A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A3:tighten_concurrency(64->32)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096); A3:tighten_concurrency(32->16)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        },
+        {
+          "reason": "A2:tighten_chunk(2048)",
+          "pol": "lpm",
+          "chunk": 2048
+        },
+        {
+          "reason": "A2:relax_chunk(4096)",
+          "pol": "lpm",
+          "chunk": 4096
+        }
+      ]
+    },
+    "sweep_080_naive": {
+      "ok": 3594,
+      "planned": 3594,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 20.26,
+      "ttft_slo_pct": 20.81,
+      "tpot_slo_pct": 98.89,
+      "j2": 62.903,
+      "goodput_rps": 1.011,
+      "goodput_out_tok_s": 163.3,
+      "ttft_ms": {
+        "p50": 57690.38,
+        "p90": 92668.7,
+        "p95": 97975.26,
+        "p99": 104807.88
+      },
+      "tpot_ms": {
+        "p50": 14.82,
+        "p90": 40.17,
+        "p95": 54.55,
+        "p99": 100.83
+      },
+      "itl_ms": {
+        "p50": 9.71,
+        "p90": 30.46,
+        "p95": 43.4,
+        "p99": 99.09
+      },
+      "e2e_ms": {
+        "p50": 59826.31,
+        "p90": 96207.15,
+        "p95": 100319.66,
+        "p99": 108839.33
+      },
+      "clk": 2728.9,
+      "temp": 66.0,
+      "switches": 10,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": 16.61,
+      "llm_calls": 20,
+      "llm_err": 0,
+      "llm_lat_p50_s": 2.45,
+      "committed_configs": [],
+      "switch_trace": [
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "spf",
+          "chunk": 1024
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "spf",
+          "chunk": 512
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "spf",
+          "chunk": 2048
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "spf",
+          "chunk": 1024
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "spf",
+          "chunk": 1024
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "spf",
+          "chunk": 2048
+        },
+        {
+          "reason": "DirectApply",
+          "pol": "spf",
+          "chunk": 1024
+        }
+      ]
+    },
+    "sweep_080_guardtune": {
+      "ok": 3594,
+      "planned": 3594,
+      "fail": 0,
+      "restarts": 0,
+      "slo_ms": 100.0,
+      "joint_slo_pct": 35.23,
+      "ttft_slo_pct": 35.92,
+      "tpot_slo_pct": 98.36,
+      "j2": 12.184,
+      "goodput_rps": 1.758,
+      "goodput_out_tok_s": 274.8,
+      "ttft_ms": {
+        "p50": 4228.28,
+        "p90": 19573.25,
+        "p95": 27676.54,
+        "p99": 44744.4
+      },
+      "tpot_ms": {
+        "p50": 13.76,
+        "p90": 40.68,
+        "p95": 71.78,
+        "p99": 139.39
+      },
+      "itl_ms": {
+        "p50": 9.71,
+        "p90": 11.29,
+        "p95": 38.62,
+        "p99": 139.48
+      },
+      "e2e_ms": {
+        "p50": 6941.28,
+        "p90": 22288.74,
+        "p95": 32820.19,
+        "p99": 51095.57
+      },
+      "clk": 2728.5,
+      "temp": 66.0,
+      "switches": 10,
+      "commits": 1,
+      "post_commit_rollbacks": 1,
+      "tier1_rollbacks": 0,
+      "switch_ack_p50_ms": 12.78,
+      "llm_calls": 20,
+      "llm_err": 1,
+      "llm_lat_p50_s": 3.94,
+      "committed_configs": [
+        {
+          "schedule_policy": "hrrn",
+          "chunked_prefill_size": 4096,
+          "max_prefill_tokens": 8192,
+          "max_running_requests": 256,
+          "enable_mixed_chunk": true,
+          "radix_eviction_policy": "lru"
+        }
+      ],
+      "switch_trace": [
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 4096
+        },
+        {
+          "reason": "post_commit_rollback",
+          "pol": "hrrn",
+          "chunk": 8192
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 8192
+        },
+        {
+          "reason": "New1",
+          "pol": "hrrn",
+          "chunk": 2048
+        },
+        {
+          "reason": "rollback",
+          "pol": "hrrn",
+          "chunk": 8192
+        }
+      ]
+    }
+  },
+  "significance": {
+    "slo50_gt_vs_fixed": {
+      "comparison": "xconfig_slo50_guardtune vs xconfig_slo50_fixed",
+      "n": 2885,
+      "delta_pp": -1.59,
+      "ci95": [
+        -2.88,
+        -0.28
+      ],
+      "wins_losses": [
+        153,
+        199
+      ],
+      "mcnemar_p": 0.016462014237587343,
+      "wilcoxon_tpot_p": 1.6863650865835595e-08
+    },
+    "adv_lpm_gt_vs_fixed": {
+      "comparison": "xconfig_adv_lpm_guardtune vs xconfig_adv_lpm_fixed",
+      "n": 2885,
+      "delta_pp": 5.3,
+      "ci95": [
+        3.92,
+        6.76
+      ],
+      "wins_losses": [
+        291,
+        138
+      ],
+      "mcnemar_p": 2.1579261319446306e-13,
+      "wilcoxon_tpot_p": 2.5317774899660182e-06
+    },
+    "sweep_045_gt_vs_fixed": {
+      "comparison": "sweep_045_guardtune vs sweep_045_fixed",
+      "n": 2024,
+      "delta_pp": 11.51,
+      "ci95": [
+        9.93,
+        13.14
+      ],
+      "wins_losses": [
+        257,
+        24
+      ],
+      "mcnemar_p": 1.4628862154534897e-43,
+      "wilcoxon_tpot_p": 3.946477107472463e-05
+    },
+    "sweep_045_gt_vs_rule": {
+      "comparison": "sweep_045_guardtune vs sweep_045_rule",
+      "n": 2024,
+      "delta_pp": 3.11,
+      "ci95": [
+        1.58,
+        4.55
+      ],
+      "wins_losses": [
+        154,
+        91
+      ],
+      "mcnemar_p": 7.46256849881454e-05,
+      "wilcoxon_tpot_p": 0.19951273326427088
+    },
+    "sweep_045_gt_vs_naive": {
+      "comparison": "sweep_045_guardtune vs sweep_045_naive",
+      "n": 2024,
+      "delta_pp": -3.46,
+      "ci95": [
+        -4.5,
+        -2.47
+      ],
+      "wins_losses": [
+        24,
+        94
+      ],
+      "mcnemar_p": 2.1258188737093078e-10,
+      "wilcoxon_tpot_p": 8.133180831233276e-13
+    },
+    "sweep_065_gt_vs_fixed": {
+      "comparison": "sweep_065_guardtune vs sweep_065_fixed",
+      "n": 2885,
+      "delta_pp": 4.16,
+      "ci95": [
+        2.74,
+        5.58
+      ],
+      "wins_losses": [
+        289,
+        169
+      ],
+      "mcnemar_p": 2.6899540604132944e-08,
+      "wilcoxon_tpot_p": 9.501025469282306e-09
+    },
+    "sweep_065_gt_vs_rule": {
+      "comparison": "sweep_065_guardtune vs sweep_065_rule",
+      "n": 2885,
+      "delta_pp": 10.81,
+      "ci95": [
+        9.19,
+        12.44
+      ],
+      "wins_losses": [
+        460,
+        148
+      ],
+      "mcnemar_p": 1.796930990470019e-36,
+      "wilcoxon_tpot_p": 0.9927979807296765
+    },
+    "sweep_065_gt_vs_naive": {
+      "comparison": "sweep_065_guardtune vs sweep_065_naive",
+      "n": 2885,
+      "delta_pp": 9.22,
+      "ci95": [
+        7.63,
+        10.78
+      ],
+      "wins_losses": [
+        417,
+        151
+      ],
+      "mcnemar_p": 1.0122843741245327e-28,
+      "wilcoxon_tpot_p": 2.4487156902627444e-36
+    },
+    "sweep_080_gt_vs_fixed": {
+      "comparison": "sweep_080_guardtune vs sweep_080_fixed",
+      "n": 3594,
+      "delta_pp": -4.01,
+      "ci95": [
+        -5.48,
+        -2.53
+      ],
+      "wins_losses": [
+        305,
+        449
+      ],
+      "mcnemar_p": 1.9114128808832692e-07,
+      "wilcoxon_tpot_p": 0.011896853395828359
+    },
+    "sweep_080_gt_vs_rule": {
+      "comparison": "sweep_080_guardtune vs sweep_080_rule",
+      "n": 3594,
+      "delta_pp": 13.91,
+      "ci95": [
+        12.49,
+        15.39
+      ],
+      "wins_losses": [
+        650,
+        150
+      ],
+      "mcnemar_p": 1.165869778521973e-69,
+      "wilcoxon_tpot_p": 4.499239811545721e-12
+    },
+    "sweep_080_gt_vs_naive": {
+      "comparison": "sweep_080_guardtune vs sweep_080_naive",
+      "n": 3594,
+      "delta_pp": 14.97,
+      "ci95": [
+        13.69,
+        16.3
+      ],
+      "wins_losses": [
+        603,
+        65
+      ],
+      "mcnemar_p": 6.966831112456247e-96,
+      "wilcoxon_tpot_p": 7.822101524945874e-06
+    }
+  }
+}

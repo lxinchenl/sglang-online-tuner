@@ -1,0 +1,91 @@
+{
+  "run_id": "backbone_deepseek_pro",
+  "model": "deepseek-v4-pro",
+  "endpoint": "https://api.deepseek.com/v1",
+  "dataset": "mooncake_toolagent_20m",
+  "serving_model": "Qwen3-0.6B",
+  "metrics": {
+    "ok": 4857,
+    "planned": 4857,
+    "fail": 0,
+    "restarts": 0,
+    "joint_slo_pct": 72.93,
+    "ttft_slo_pct": 77.33,
+    "tpot_slo_pct": 94.69,
+    "j2": 3.046,
+    "j2_norm": 2.146,
+    "ttft_p50_ms": 732.4,
+    "ttft_p95_ms": 7111.8,
+    "ttft_p99_ms": 10932.2,
+    "e2e_p95_ms": 11441.6,
+    "tpot_p99_ms": 167.5,
+    "itl_p99_ms": 122.5,
+    "clk": 2729.9,
+    "temp": 66.0,
+    "kv_hit": 51.12,
+    "retract": 0.0,
+    "switches": 15,
+    "commits": 2,
+    "post_commit_rollbacks": 1,
+    "tier1_rollbacks": 0,
+    "action_cooldowns": 3
+  },
+  "overhead": {
+    "total_calls": 18,
+    "err_calls": 0,
+    "prompt_tokens": 116093,
+    "completion_tokens": 10672,
+    "total_tokens": 126765,
+    "lat_mean_s": 12.56,
+    "lat_p50_s": 10.48,
+    "lat_max_s": 28.22,
+    "switch_ack_p50_ms": 10.72
+  },
+  "significance": {
+    "vs_ta_fixed_2682": {
+      "comparison": "DeepSeek-V4-Pro vs Fixed HRRN (2682 MHz)",
+      "n": 4857,
+      "delta_pp": 1.65,
+      "ci95": [0.47, 2.8],
+      "wins_losses": [477, 397],
+      "mcnemar_p": 0.007535238338705045,
+      "wilcoxon_tpot_p": 3.912406712590226e-21
+    },
+    "vs_fixed1_2620": {
+      "comparison": "DeepSeek-V4-Pro vs Fixed HRRN (2620 MHz)",
+      "n": 4857,
+      "delta_pp": 3.09,
+      "ci95": [1.98, 4.22],
+      "wins_losses": [463, 313],
+      "mcnemar_p": 8.854504914304651e-08,
+      "wilcoxon_tpot_p": 9.714005995891068e-07
+    },
+    "vs_oracle_4096": {
+      "comparison": "DeepSeek-V4-Pro vs Static Oracle HRRN-4096",
+      "n": 4857,
+      "delta_pp": 2.29,
+      "ci95": [1.34, 3.21],
+      "wins_losses": [333, 222],
+      "mcnemar_p": 3.0231609769058963e-06,
+      "wilcoxon_tpot_p": 2.645528799245339e-28
+    },
+    "vs_ds_flash": {
+      "comparison": "DeepSeek-V4-Pro vs DeepSeek-V4.1-Flash",
+      "n": 4857,
+      "delta_pp": -0.86,
+      "ci95": [-1.98, 0.21],
+      "wins_losses": [369, 411],
+      "mcnemar_p": 0.14209458241875905,
+      "wilcoxon_tpot_p": 1.4377682478477178e-08
+    },
+    "vs_gpt62sol_2681": {
+      "comparison": "DeepSeek-V4-Pro vs GPT-6.2-Sol (2681 MHz)",
+      "n": 4857,
+      "delta_pp": -0.16,
+      "ci95": [-1.13, 0.82],
+      "wins_losses": [292, 300],
+      "mcnemar_p": 0.7735777467192345,
+      "wilcoxon_tpot_p": 2.4472913560045126e-07
+    }
+  }
+}

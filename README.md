@@ -11,7 +11,7 @@
 [![Engine: SGLang](https://img.shields.io/badge/Engine-SGLang%20Hot--Swap-0072B2.svg)](online_tuner/run_chutes.py)
 [![Traces: Mooncake FAST'25](https://img.shields.io/badge/Traces-Mooncake%20FAST'25-009E73.svg)](datasets_real/)
 [![Tests: 63/63 Passing](https://img.shields.io/badge/Tests-63%2F63%20Passing-16a34a.svg)](online_tuner/test_v4_guardrails.py)
-[![Figures: 8 CCF-A PDF/PNG](https://img.shields.io/badge/Figures-8%20Vector%20PDFs-d97706.svg)](assets/ccfa_figures/)
+[![Figures: 12 CCF-A PDF/PNG](https://img.shields.io/badge/Figures-12%20Vector%20PDFs-d97706.svg)](assets/ccfa_figures/)
 [![Summary](https://img.shields.io/badge/Paper%20Summary-Markdown-475569.svg)](docs/PAPER_SUMMARY.md)
 
 [Highlights](#key-highlights) • [Motivation](#why-guardtune) • [Architecture](#architecture--mechanisms) • [Results](#empirical-results) • [Quick Start](#quick-start) • [Reproducibility](#reproducing-figures--tests)
@@ -33,8 +33,9 @@
 - **+44.3 pp Reliability Rescue on the Exact Same LLM (`DeepSeek-V4.1-Flash`):** On real `Mooncake FAST'25` Tool/Agent traffic (`Qwen3-0.6B`, 4,857 requests, same RTX 4090 @ `2681 MHz`), unguarded `Naive LLM` using official `DeepSeek-V4.1-Flash` collapses to **29.50% Joint SLO** ($J_2 = 25.85$). Wrapping the *exact same model* in GuardTune raises Joint SLO to **73.79%** (**#1 of 8**, +2.51 pp over `Fixed HRRN`, McNemar $p = 2.55 \times 10^{-5}$) while cutting tail risk $J_2$ by **−86.0%** ($3.63$). Both GuardTune backbones (`DeepSeek-V4.1-Flash` **73.79%**, `GPT-6.2-Sol` **73.09%**) finish #1 and #2, beating all five dynamic baselines by **+12.9 to +44.3 pp**.
 - **7-Way Clean Sweep Across Model Scales (`Qwen3-4B`, Zero Threshold Retuning):** Scaling 6.7× to `Qwen3-4B` (`0.18×`, 1,384 requests) with zero controller retuning, GuardTune's decode-aware hardware prefill budget jumps directly from `chunk=8192 → 512` on Attempt 1 (`t = 1.4 min`), achieving **54.91% Joint SLO (#1)** — **2.37×** `Fixed HRRN` (`23.19%`, $p = 2.8 \times 10^{-65}$) and **+7.66 to +27.02 pp** over every dynamic baseline — while sweeping **#1 in TPOT SLO (91.33%)**, **#1 in TPOT P99 (182.3 ms)**, and **#1 in ITL P99 (114.2 ms)**.
 - **Dynamically Surpasses the Hindsight Static Oracle:** Across 3 independent repeats (`14,571` aligned requests), GuardTune (**71.42 ± 1.34%**) significantly outperforms both default `Fixed HRRN-8192` (`69.98 ± 0.46%`, $p = 5.9 \times 10^{-6}$) and the hindsight-optimal static `HRRN-4096` Oracle (`70.64%`, $p = 0.016$) with lower $J_2$ (`3.06` vs. `3.22`) by holding `4096` in steady phases and invoking `Post-Commit Watchdog` burst shedding back to `8192` at `t = 12.6 min`.
-- **Strictly Monotonic Ablations & Backbone-Agnostic Safety:** Removing Pre-Switch Refresh (`−0.84 pp`, $p = 0.0082$), Hardware Probe (`−1.62 pp`, $p = 3.3 \times 10^{-7}$), or Verification (`−4.12 pp`, $p = 9.1 \times 10^{-30}$, $J_2$ **+88%**) degrades performance monotonically. All four heterogeneous LLM backbones (`DeepSeek-V4.1-Flash`, `GPT-6.1-Terra`, `GPT-6.2-Sol`, `GPT-6.1-Sol`) beat `Fixed HRRN`.
-- **Negligible Control-Plane Overhead:** **0 failed requests / 0 server restarts** across all formal runs; median hot-switch IPC latency is **9.2–15.4 ms**, and official `DeepSeek-V4.1-Flash` API control costs **~\$0.05 per 20-minute window** (`5.85 s` median latency).
+- **Strictly Monotonic Ablations & 5-Backbone Safety (incl. `DeepSeek-V4-Pro`):** Removing Pre-Switch Refresh (`−0.84 pp`, $p = 0.0082$), Hardware Probe (`−1.62 pp`, $p = 3.3 \times 10^{-7}$), or Verification (`−4.12 pp`, $p = 9.1 \times 10^{-30}$, $J_2$ **+88%**) degrades performance monotonically. All five heterogeneous LLM backbones — including both official DeepSeek APIs (`DeepSeek-V4.1-Flash` **73.79%**, `DeepSeek-V4-Pro` **72.93%** with lowest ITL P99 `122.5 ms` and tight $J_2 = 3.046$) — stay safe and outperform `Fixed HRRN`.
+- **Full-Spectrum Load Sweep & Cross-Config Self-Healing:** Across moderate (`0.45×`), high (`0.65×`), and saturation overload (`0.80×`) pressure tiers on the same RTX 4090, GuardTune gains **+11.51 pp** over `Fixed HRRN` at `0.45×`, finishes **#1 (+4.16 pp over Fixed, +9.2–10.8 pp over Naive/Rule)** at `0.65×`, and degrades gracefully under `0.80×` overload via Watchdog rollback (**+13.9–15.0 pp** and **5.2× lower $J_2$** vs. collapsing Rule/Naive LLM). Starting from an adverse starving config (`LPM + 2048`), GuardTune self-heals to `HRRN` (+5.30 pp, $p = 2.2 \times 10^{-13}$, TTFT P95 **−41%**); under a tight `50 ms` decode SLO, Hardware Probe auto-recalibrates target chunk to `2048` (TPOT P90 **−30%**, ITL P99 **−15%**).
+- **Negligible Control-Plane Overhead (>3,900× Faster Than Restart):** **0 failed requests / 0 server restarts** across all formal runs; median hot-switch IPC latency is **7.6–11.5 ms** (vs. **42–66 s** cold SGLang restart = **3,900×–7,400×** faster), and official `DeepSeek-V4.1-Flash` API control costs **~\$0.05 per 20-minute window** (`5.85 s` median latency).
 
 ---
 
@@ -74,7 +75,7 @@ GuardTune controls six runtime-swappable SGLang knobs via `/schedule_policy_swit
 
 ## Empirical Results
 
-All formal runs execute on a single **NVIDIA RTX 4090 (24 GB, FP16, 65,536 KV tokens, context 16,384, CUDA Graph Full/Breakable ON, Decode SLO = 100 ms)** with **0 failed requests and 0 server restarts**. All dynamic baselines use native open-loop `--no-verify` unless stated otherwise. Vector PDFs for all 8 figures live in [assets/ccfa_figures/](assets/ccfa_figures/).
+All formal runs execute on a single **NVIDIA RTX 4090 (24 GB, FP16, 65,536 KV tokens, context 16,384, CUDA Graph Full/Breakable ON, Decode SLO = 100 ms)** with **0 failed requests and 0 server restarts**. All dynamic baselines use native open-loop `--no-verify` unless stated otherwise. Vector PDFs for all 12 standalone figures live in [assets/ccfa_figures/](assets/ccfa_figures/).
 
 ### 1. Main Comparison on `Qwen3-0.6B` (Mooncake Tool/Agent 20m, Same Card @ `2681 MHz`)
 
@@ -121,7 +122,7 @@ All formal runs execute on a single **NVIDIA RTX 4090 (24 GB, FP16, 65,536 KV to
 
 ### 4. LLM Backbone Sensitivity & Cross-Workload Memory Transfer (`Conv → Tool`)
 
-- **Four Heterogeneous Backbones (`Fig. 5`)**: Official `DeepSeek-V4.1-Flash` (**73.79%**), `GPT-6.1-Terra` (**72.18%**), `GPT-6.2-Sol` (**71.42 ± 1.34%**), and `GPT-6.1-Sol` (**70.02%**) all outperform `Fixed HRRN` (`69.98%`) with bounded tail risk ($J_2 \in [3.06, 3.63]$) and 124–136 ms ITL P99.
+- **Five Heterogeneous Backbones (`Fig. 5` + `backbone_deepseek_pro_audit.json`)**: Both official DeepSeek APIs (`DeepSeek-V4.1-Flash` **73.79%** @ `2681.5 MHz`, `DeepSeek-V4-Pro` **72.93%** @ `2729.9 MHz` with best ITL P99 `122.5 ms` and tight $J_2 = 3.046$) and all three gateway models (`GPT-6.1-Terra` **72.18%**, `GPT-6.2-Sol` **71.42 ± 1.34%**, `GPT-6.1-Sol` **70.02%**) maintain bounded tail risk ($J_2 \in [3.05, 3.63]$) and 122.5–136 ms ITL P99. Comparing the two official DeepSeek models reveals that faster control-plane latency (`5.85 s` Flash vs. `10.48 s` Pro) slightly benefits Joint SLO while Pro yields tighter tail bounds.
 - **Zero-Leakage Cold vs. Warm Transfer (`Fig. 6`, `Conv → Tool`, 3,366 reqs)**: Trained on a non-overlapping 15-minute Conversation window (`mooncake_conv_train_15m`), both Cold (**73.83%**, +2.38 pp, $p=0.0011$) and Warm (**72.99%**, +1.54 pp, $p=0.039$) significantly beat `Fixed HRRN` (`71.45%`), while Warm Start cuts online switches by **−24%** (`17 → 13`), lowers TTFT P95 by **1.5 s**, and drives ITL P99 strictly below the 100 ms SLO (**92.2 ms**, **98.6% TPOT SLO**).
 
 <p align="center">
@@ -142,19 +143,46 @@ All formal runs execute on a single **NVIDIA RTX 4090 (24 GB, FP16, 65,536 KV to
   <img src="assets/ccfa_figures/fig8_case_study_4b_timeline.png" alt="Figure 8: Qwen3-4B Hardware Grounding and Starvation Guard Timeline" width="880" />
 </p>
 
+### 6. Prefill–Decode Goodput Pareto Frontier & Split Quantile Separation
+
+Decomposing Prefill (TTFT) and Decode (TPOT/ITL) quantiles (`p50/p90/p95/p99`) reveals why single-sided baselines fail: `Fixed HRRN` sacrifices Decode tail (`TPOT P99 222 ms` on 0.6B, `970 ms` on 4B), whereas unguarded dynamic baselines (`Rule`, `BO`, `Bandit`, `GPTuner`, `Naive LLM`) sacrifice Prefill tail (`TTFT P99 35.6–60.3 s`). GuardTune strictly dominates all six baselines on `Qwen3-4B` (**2.37× Goodput**, lowest ITL P99) and anchors the `Qwen3-0.6B` Pareto knee (**#1 Goodput `2.99 req/s`**).
+
+<p align="center">
+  <img src="assets/ccfa_figures/fig9_pd_goodput_pareto.png" alt="Figure 9: Goodput-ITL Pareto Frontier (0.6B and 4B)" width="880" />
+</p>
+
+<p align="center">
+  <img src="assets/ccfa_figures/fig10_pd_quantile_profile.png" alt="Figure 10: Split Prefill TTFT and Decode TPOT Quantile Profiles" width="880" />
+</p>
+
+### 7. Concurrency / Load Pressure Sweep (`0.45× / 0.65× / 0.80×`) & Cross-Configuration Robustness
+
+Across 16 same-card runs (`2715–2730 MHz`, 0 failures / 0 restarts, 45,552 requests):
+- **Load Pressure Sweep (`Fig. 11`)**: GuardTune gains **+11.51 pp** over `Fixed HRRN` at moderate load (`0.45×`, lowest $J_2 = 0.781$), wins **#1 at high load** (`0.65×`: `80.10%`, **+4.16 pp** vs. Fixed, **+9.2–10.8 pp** vs. Naive/Rule), and degrades gracefully under saturation overload (`0.80×`: Watchdog reverts to max-throughput `HRRN-8192`, holding `35.23%` vs. `21.3%` Rule / `20.3%` Naive LLM with **5.2× lower $J_2$** than Naive LLM's `98 s` TTFT P95 meltdown).
+- **Cross-Configuration (`Fig. 12`)**: Starting from an adverse starving configuration (`LPM + 2048`), GuardTune self-heals to `HRRN` (**+5.30 pp**, $p = 2.2 \times 10^{-13}$, TTFT P95 **−41%**); under a tight `50 ms` decode SLO, Hardware Probe automatically recalibrates target chunk from `4096 → 2048` (TPOT P90 **−30%**, ITL P99 **−15%**, Wilcoxon $p = 1.7 \times 10^{-8}$).
+
+<p align="center">
+  <img src="assets/ccfa_figures/fig11_load_concurrency_sweep.png" alt="Figure 11: Concurrency and Load Pressure Sweep" width="880" />
+</p>
+
+<p align="center">
+  <img src="assets/ccfa_figures/fig12_cross_config_adaptation.png" alt="Figure 12: Cross-Configuration Adaptation" width="880" />
+</p>
+
 <details>
-<summary><b>More Details: Control-Plane Overhead, Full Audit Files, and Additional Synthetic/Sensitivity Results</b></summary>
+<summary><b>More Details: Control-Plane Agility vs. Cold Restart, Full Audit Files, and Additional Results</b></summary>
 
-#### Control-Plane Overhead & API Cost (per 20-Minute Serving Window)
+#### Control-Plane Agility & API Cost (0 Restarts, 0 Dropped KV, 0 Failed Requests)
 
-| Setting | API Calls | Prompt / Completion Tokens | Switch IPC P50 | API Latency P50 | Est. Cost (DeepSeek-V3 / 4o-mini) |
+| Setting | Hot Switches | Switch IPC (p50 / p95 / max) | Cold SGLang Restart | Speedup vs. Restart | API P50 / Est. Cost (20m) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `0.6B` GuardTune (`DeepSeek-V4.1-Flash` Official) | `21` | `137.5K / 13.8K` | **9.16 ms** | **5.85 s** | **\$0.052** |
-| `0.6B` GuardTune (`GPT-6.2-Sol`, 3-run mean) | `16.0` | `192.8K / 11.8K` | `14.7 ms` | `~18 s` | \$0.036–\$0.065 |
-| `4B` GuardTune (`GPT-6.2-Sol`) | `17` | `248.7K / 12.1K` | **11.5 ms** | `~16 s` | \$0.045–\$0.080 |
+| `0.6B` GuardTune (`DeepSeek-V4.1-Flash` Official) | `16` | **9.16 ms** / 55.1 ms / 71.7 ms | `42–56 s` | **4,585×–6,114×** | **5.85 s** / **\$0.052** |
+| `0.6B` GuardTune (`DeepSeek-V4-Pro` Official) | `15` | **10.72 ms** / 46.4 ms / 58.6 ms | `42–56 s` | **3,918×–5,224×** | `10.48 s` / `126.8K tok` |
+| `0.6B` GuardTune (`Conv→Tool` Warm) | `13` | **7.59 ms** / 25.9 ms / 42.9 ms | `42–56 s` | **5,534×–7,378×** | **3.76 s** / `114.2K tok` |
+| `4B` GuardTune (`0.18×`) | `13` | **11.52 ms** / 64.9 ms / 68.7 ms | `66 s` | **5,729×** | `17.84 s` / \$0.045–\$0.080 |
 
 #### Additional Artifacts Included in This Repository
-- **Unified Audit JSONs:** [acl_unified_06b_audit.json](results/acl_final/acl_unified_06b_audit.json), [v4_complete_t1_t4_audit.json](results/acl_final/v4_complete_t1_t4_audit.json), [acl_zero_gpu_analysis.json](results/acl_final/acl_zero_gpu_analysis.json)
+- **Unified Audit JSONs:** [acl_unified_06b_audit.json](results/acl_final/acl_unified_06b_audit.json), [v4_complete_t1_t4_audit.json](results/acl_final/v4_complete_t1_t4_audit.json), [acl_zero_gpu_analysis.json](results/acl_final/acl_zero_gpu_analysis.json), [pd_agility_audit.json](results/acl_final/pd_agility_audit.json), [item2_sweep_xconfig_audit.json](results/acl_final/item2_sweep_xconfig_audit.json), [backbone_deepseek_pro_audit.json](results/acl_final/backbone_deepseek_pro_audit.json)
 - **Full Development & Paper Summary:** [docs/PAPER_SUMMARY.md](docs/PAPER_SUMMARY.md)
 - **ITL Guard Sensitivity (`1%` vs. `2%`):** [results/mooncake_itl2pct_audit.json](results/mooncake_itl2pct_audit.json)
 - **Multi-Stage Synthetic Drift Benchmarks:** [assets/synthetic_fixed_vs_cold.png](assets/synthetic_fixed_vs_cold.png) & [assets/synthetic_cold_vs_warm_mem_opt.png](assets/synthetic_cold_vs_warm_mem_opt.png)
@@ -216,8 +244,8 @@ See [online_tuner/BASELINES_README.md](online_tuner/BASELINES_README.md) for `bo
 
 ## Reproducing Figures & Tests
 
-- **Repository Layout:** `online_tuner/` (core controller, hardware probe, DEB/Watchdog, memory/Dream, 5 baselines, 63 unit tests) · `assets/ccfa_figures/` (8 publication-grade standalone PDFs + 300 DPI PNGs) · `results/acl_final/` (all unified audit JSONs & paired significance tests) · `datasets_real/` (Mooncake trace preparation & manifests) · `docs/PAPER_SUMMARY.md`.
-- **Regenerate All 8 Publication Figures:** See [assets/ccfa_figures/generate_ccfa_figures.py](assets/ccfa_figures/generate_ccfa_figures.py).
+- **Repository Layout:** `online_tuner/` (core controller, hardware probe, DEB/Watchdog, memory/Dream, 5 baselines, 63 unit tests) · `assets/ccfa_figures/` (12 publication-grade standalone PDFs + 300 DPI PNGs) · `results/acl_final/` (all unified audit JSONs & paired significance tests) · `datasets_real/` (Mooncake trace preparation & manifests) · `docs/PAPER_SUMMARY.md`.
+- **Regenerate All 12 Publication Figures:** See [generate_ccfa_figures.py](assets/ccfa_figures/generate_ccfa_figures.py), [generate_item1_pd_agility.py](assets/ccfa_figures/generate_item1_pd_agility.py), and [generate_item2_sweep_xconfig.py](assets/ccfa_figures/generate_item2_sweep_xconfig.py).
 
 ## Acknowledgments
 

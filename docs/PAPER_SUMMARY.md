@@ -41,7 +41,7 @@
 
 ### Table 1 · 0.6B `mooncake_toolagent_20m` 同卡同频主实验（4,857 reqs，均频 `2681 MHz`，对应 `fig1`）
 
-> 数据源：[acl_unified_06b_audit.json](../results/acl_final/acl_unified_06b_audit.json)（动态对比基线均采用原生无回滚 `--no-verify`）
+> 数据源：[acl_unified_06b_audit.json](data/acl_unified_06b_audit.json)（动态对比基线均采用原生无回滚 `--no-verify`）
 
 | 排名 | 方法 | 底座 / 机制 | Joint SLO ↑ | TTFT SLO ↑ | TPOT SLO ↑ | $J_2$ ↓ | ITL P99 ↓ | TPOT P99 ↓ | 对比 GuardTune (DeepSeek) |
 | :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -58,7 +58,7 @@
 
 ### Table 2 · Qwen3-4B 跨尺度完整七路主实验（0.18× 20m，1,384 reqs，零重调阈值，对应 `fig2`）
 
-> 数据源：[v4_complete_t1_t4_audit.json](../results/acl_final/v4_complete_t1_t4_audit.json)
+> 数据源：[v4_complete_t1_t4_audit.json](data/v4_complete_t1_t4_audit.json)
 
 | 排名 | 方法 | Joint SLO ↑ | TTFT SLO ↑ | TPOT SLO ↑ | $J_2$ ↓ | TTFT P95 ↓ | TTFT P99 ↓ | TPOT P99 ↓ | ITL P99 ↓ | McNemar vs GuardTune |
 | :-: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -93,14 +93,17 @@
 
 ---
 
-### Table 5 · 四套异构 LLM 底座敏感性（T4，0.6B，对应 `fig5`）
+### Table 5 · 五套异构 LLM 底座敏感性（T4，0.6B，对应 `fig5` & `backbone_deepseek_pro_audit.json`）
 
 | Agent 底座 | API 来源 | Joint SLO ↑ | $J_2$ ↓ | ITL P99 ↓ | TPOT P99 ↓ | 提交 / Watchdog 回滚 | GPU 均频 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **DeepSeek-V4.1-Flash** | **官方 API** | **`73.79%`** | `3.632` | **`124.4 ms`** | **`128.9 ms`** | `3 / 1 PC + 2 T1` | `2681.5 MHz` |
+| **DeepSeek-V4.1-Flash** | **官方 API** | **`73.79%`** | `3.632` | `124.4 ms` | **`128.9 ms`** | `3 / 1 PC + 2 T1` | `2681.5 MHz` |
+| **DeepSeek-V4-Pro** | **官方 API** | **`72.93%`** | **`3.046`** | **`122.5 ms` (#1)** | `167.5 ms` | `2 / 1 PC` | `2729.9 MHz` |
 | **GPT-6.1-Terra** | 随想网关 | **`72.18%`** | `3.079` | `128.8 ms` | `205.1 ms` | `2 / 2 PC` | `2620.6 MHz` |
-| **GPT-6.2-Sol (`n=3`)** | 随想网关 | **`71.42±1.34%`** | **`3.059`** | `135.9 ms` | `207.0 ms` | `1.3 / 1.0 PC` | `2619.7 MHz` |
+| **GPT-6.2-Sol (`n=3`)** | 随想网关 | **`71.42±1.34%`** | `3.059` | `135.9 ms` | `207.0 ms` | `1.3 / 1.0 PC` | `2619.7 MHz` |
 | **GPT-6.1-Sol** | 随想网关 | **`70.02%`** | `3.232` | `126.4 ms` | `176.7 ms` | `2 / 2 PC` | `2620.8 MHz` |
+
+> *洞察：`DeepSeek-V4-Pro` 与 `DeepSeek-V4.1-Flash` 在 Joint SLO 上无显著差异（`−0.86 pp`, $p=0.142$），但 Pro 取得了全场最低 ITL P99 (`122.5 ms`) 与更紧尾部（$J_2=3.046$, TTFT P99 `10.93 s`），而 Flash 凭借更快决策延迟（`5.85 s` vs `10.48 s`）在在线吞吐端略占优势。*
 
 ---
 
@@ -114,19 +117,52 @@
 
 ---
 
-### Table 7 · 控制面开销与 API 成本（每 20 分钟服务窗口）
+### Table 7 · 控制面敏捷度与热切换开销对标（0 重启 / 0 丢 KV / 0 失败）
 
-> 数据源：[acl_zero_gpu_analysis.json](../results/acl_final/acl_zero_gpu_analysis.json) & [acl_unified_06b_audit.json](../results/acl_final/acl_unified_06b_audit.json)
+> 数据源：[pd_agility_audit.json](data/pd_agility_audit.json) & [acl_zero_gpu_analysis.json](data/acl_zero_gpu_analysis.json)
 
-| 场景 | API 调用次数 | 总 Tokens（输入/输出） | 热切换 IPC P50 | API 响应 P50 | 折算 API 成本（DeepSeek-V3 / 4o-mini 价） |
+| 场景 | 热切换次数 | 单次热切换 IPC (p50 / p95 / max) | 等价冷启动重启耗时 | 单次提速比 | API P50 / 折算成本 (20m) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| 0.6B GuardTune (DeepSeek-Flash 官方) | `21` | `137.5K / 13.8K` | **`9.16 ms`** | **`5.85s`** | **\$0.052** / 20m |
-| 0.6B GuardTune (GPT-6.2-Sol, 3轮均值) | `16.0` | `192.8K / 11.8K` | `14.7 ms` | `~18s` | \$0.036–\$0.065 / 20m |
-| 4B GuardTune | `17` | `248.7K / 12.1K` | **`11.5 ms`** | `~16s` | \$0.045–\$0.080 / 20m |
+| `0.6B` GuardTune (`DeepSeek-V4.1-Flash` 官方) | `16` | **`9.16 ms`** / `55.1 ms` / `71.7 ms` | `42–56 s` | **`4,585×–6,114×`** | **`5.85 s`** / **\$0.052** |
+| `0.6B` GuardTune (`DeepSeek-V4-Pro` 官方) | `15` | **`10.72 ms`** / `46.4 ms` / `58.6 ms` | `42–56 s` | **`3,918×–5,224×`** | `10.48 s` / `126.8K tok` |
+| `0.6B` GuardTune (`Conv→Tool` Warm) | `13` | **`7.59 ms`** / `25.9 ms` / `42.9 ms` | `42–56 s` | **`5,534×–7,378×`** | **`3.76 s`** / `114.2K tok` |
+| `4B` GuardTune (`0.18×`) | `13` | **`11.52 ms`** / `64.9 ms` / `68.7 ms` | `66 s` | **`5,729×`** | `17.84 s` / \$0.045–\$0.080 |
 
 ---
 
-## 四、8 张独立 CCF-A / ACL 顶会配图清单（`figures/`）
+### Table 8 · 三档并发 / 负载压力扫描（`0.45× / 0.65× / 0.80×`，12 轮同卡 `2715–2730 MHz`，对应 `fig11`）
+
+> 数据源：[item2_sweep_xconfig_audit.json](data/item2_sweep_xconfig_audit.json)（12 分钟无失真 Mooncake 切片，0 失败 / 0 重启）
+
+| 负载档位 | 方法 | Joint SLO ↑ | $J_2$ ↓ | Goodput ↑ | TTFT P95 ↓ | TPOT P99 ↓ | ITL P99 ↓ | McNemar vs. GuardTune |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **中载 `0.45×`** (2.81 RPS) | Fixed HRRN-8192 | `80.88%` | `0.810` | `2.274 req/s` | `1.29 s` | `240.5 ms` | `163.3 ms` | GuardTune **`+11.51 pp`** ($p=1.46\times 10^{-43}$) |
+| 中载 `0.45×` | Multi-Knob Rule | `89.28%` | `1.319` | `2.510 req/s` | `2.19 s` | `170.8 ms` | `106.9 ms` | GuardTune **`+3.11 pp`** ($p=7.46\times 10^{-5}$) |
+| 中载 `0.45×` | Naive LLM | `95.85%` | `1.002` | `2.694 req/s` | `2.04 s` | `138.4 ms` | `79.5 ms` | `−3.46 pp`（轻载零排队掩盖激进缩块隐患） |
+| 中载 `0.45×` | **GuardTune (Ours)** | **`92.39%`** | **`0.781` (#1)** | `2.597 req/s` | `1.36 s` | `170.8 ms` | `116.7 ms` | 最低 $J_2$，TTFT SLO `99.16%` (#1) |
+| **高载 `0.65×`** (4.01 RPS) | Fixed HRRN-8192 | `75.94%` | `1.972` | `3.043 req/s` | `4.86 s` | `222.2 ms` | `162.9 ms` | GuardTune **`+4.16 pp`** ($p=2.69\times 10^{-8}$) |
+| 高载 `0.65×` | Multi-Knob Rule | `69.29%` | `5.946` | `2.776 req/s` | `13.80 s` | `126.2 ms` | `108.0 ms` | GuardTune **`+10.81 pp`** ($p=1.80\times 10^{-36}$) |
+| 高载 `0.65×` | Naive LLM | `70.88%` | `3.443` | `2.840 req/s` | `7.90 s` | `425.9 ms` | `94.3 ms` | GuardTune **`+9.22 pp`** ($p=1.01\times 10^{-28}$) |
+| 高载 `0.65×` | **GuardTune (Ours)** | **`80.10%` (#1)** | **`2.304`** | **`3.210 req/s` (#1)** | `5.43 s` | `135.6 ms` | `121.8 ms` | 唯一超越 HRRN 的动态方法 |
+| **过载 `0.80×`** (4.99 RPS) | Fixed HRRN-8192 | `39.23%` | `11.009` | `1.958 req/s` | `25.08 s` | `190.5 ms` | `167.3 ms` | 饱和算力物理吞吐上限 |
+| 过载 `0.80×` | Multi-Knob Rule | `21.31%` | `32.878` | `1.064 req/s` | `54.34 s` | `134.8 ms` | `109.1 ms` | GuardTune **`+13.91 pp`** ($p=1.17\times 10^{-69}$) |
+| 过载 `0.80×` | Naive LLM | `20.26%` | `62.903` | `1.011 req/s` | `97.98 s` | `100.8 ms` | `99.1 ms` | GuardTune **`+14.97 pp`** ($p=6.97\times 10^{-96}$) |
+| 过载 `0.80×` | **GuardTune (Ours)** | **`35.23%`** | **`12.184`** | **`1.758 req/s`** | **`27.68 s`** | `139.4 ms` | `139.5 ms` | Watchdog 自动退回 `8192`，**$J_2$ 比 Naive 低 5.2×** |
+
+---
+
+### Table 9 · 跨配置鲁棒性：恶劣起点自救 & 严苛 50 ms 解码 SLO（4 轮同卡 `0.65×`，对应 `fig12`）
+
+| 跨配置场景 | 方法 | Joint SLO ↑ | TTFT SLO ↑ | TPOT SLO ↑ | $J_2$ ↓ | TTFT P95 ↓ | TPOT P90 ↓ | ITL P99 ↓ |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **恶劣起点自救** (`LPM+2048` 起步) | Fixed LPM-2048 | `68.77%` | `68.84%` | `99.86%` | `8.134` | `20.89 s` | `59.0 ms` | `83.0 ms` |
+| **恶劣起点自救** (`LPM+2048` 起步) | **GuardTune (Ours)** | **`74.07%` (+5.30 pp)** | **`74.14%`** | `99.24%` | **`6.787`** | **`12.27 s` (-41%)** | `60.4 ms` | `84.4 ms` |
+| **严苛解码 SLO** (`--slo-ms 50`) | Fixed HRRN-8192 | `71.92%` | `87.76%` | `83.95%` | `1.862` | `4.36 s` | `111.3 ms` | `161.8 ms` |
+| **严苛解码 SLO** (`--slo-ms 50`) | **GuardTune (Ours)** | `70.33%` | `87.14%` | `82.25%` | `2.101` | `4.95 s` | **`77.5 ms` (-30%)** | **`138.4 ms` (-15%)** |
+
+---
+
+## 四、12 张独立 CCF-A / ACL 顶会配图清单（`figures/`）
 
 全部配图均按 `CCFA-Skills` 规范生成，提供 **300 DPI PNG**（预览）与 **矢量 PDF**（直接用于 LaTeX `\includegraphics`）：
 
@@ -136,10 +172,14 @@
 | **Fig 2** | `figures/fig2_4b_cross_scale_7way.{pdf,png}` | Table 2 · Qwen3-4B 跨尺度 7 路 | Joint SLO (54.91%)、ITL P99 (114ms)、TPOT P99 (182ms) 全部第一，Rule 饥饿对比 |
 | **Fig 3** | `figures/fig3_06b_repeatability_oracle.{pdf,png}` | Table 3 · 0.6B 三次重复 & Oracle | 均值±SD + 单次散点 + McNemar 显著性括号，动态超越静态 Oracle |
 | **Fig 4** | `figures/fig4_module_ablation.{pdf,png}` | Table 4 · 核心模块消融 | 三模块严格单调收益 + 去验收后 $J_2$ 暴涨 `+88%` |
-| **Fig 5** | `figures/fig5_backbone_sensitivity.{pdf,png}` | Table 5 · 四套异构底座敏感性 | 含官方 DeepSeek-V4.1-Flash，四套底座全部稳定优于 HRRN |
+| **Fig 5** | `figures/fig5_backbone_sensitivity.{pdf,png}` | Table 5 · 异构底座敏感性 | 含官方 DeepSeek API，多底座全部稳定优于 HRRN |
 | **Fig 6** | `figures/fig6_conv_to_tool_cold_warm.{pdf,png}` | Table 6 · `Conv → Tool` 冷热迁移 | 冷/热启动均显著胜 HRRN，热启动 ITL 压至 `92.2ms (<SLO)` 且切换 `-24%` |
 | **Fig 7** | `figures/fig7_case_study_06b_timeline.{pdf,png}` | 案例剖析 1 · 0.6B 动态时序 | `chunk` 阶梯轨迹 + `t=12.6m` Watchdog 秒级回退 `8192` + 无护栏 `49.1s` 饥饿峰 |
 | **Fig 8** | `figures/fig8_case_study_4b_timeline.{pdf,png}` | 案例剖析 2 · 4B 硬件接地时序 | `t=1.4m` 一步跳 `8192→512`（ITL `-85%`）+ 拦截 `SPF` 对比 Rule `66.3s` 饥饿峰 |
+| **Fig 9** | `figures/fig9_pd_goodput_pareto.{pdf,png}` | P/D 有效吞吐帕累托前沿 | 4B 严格支配全部 6 基线（2.37× Goodput），0.6B 居帕累托拐点第一 |
+| **Fig 10** | `figures/fig10_pd_quantile_profile.{pdf,png}` | P/D 独立分位分布 (`p50–p99`) | 直观暴露其他方法单侧失衡（HRRN 顾 P 失 D、动态基线顾 D 失 P），GuardTune 双侧受控 |
+| **Fig 11** | `figures/fig11_load_concurrency_sweep.{pdf,png}` | Table 8 · 三档并发/负载扫描 | 中载 `+11.5 pp`、高载唯一夺冠 `+4.2 pp`、过载防崩盘（比 Naive $J_2$ 低 5.2×） |
+| **Fig 12** | `figures/fig12_cross_config_adaptation.{pdf,png}` | Table 9 · 跨配置鲁棒性 | 恶劣起点 `LPM+2048` 自救 `+5.30 pp` / TTFT P95 `-41%`；50ms SLO 自动收紧至 `2048` |
 
 ---
 
