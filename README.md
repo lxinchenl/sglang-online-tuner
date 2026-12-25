@@ -17,27 +17,7 @@
 
 ### 1.1 闭环控制与四层安全护栏
 
-```mermaid
-flowchart LR
-    A["开环请求流 / 实时遥测"] --> B["Observation: 300s 滚动前缀树 + W_6d 特征"]
-    B --> C{"双触发检测: 护栏违约 或 外生漂移"}
-    C -- "正常" --> P["Post-Commit Watchdog (每15s持续巡检)"]
-    P -- "连续2窗恶化" --> H["零API等待毫秒级回滚 + 动作冷却"]
-    P -- "健康" --> B
-    C -- "触发" --> D["enrich_context: 硬件探针 + 预填充步预算 + 相似度记忆检索"]
-    D --> E["LLM Agent 提案 6 旋钮候选配置"]
-    E --> PS{"Pre-Switch 漂移复检"}
-    PS -- "自愈/过期" --> B
-    PS -- "有效" --> F["SGLang 毫秒级热切换 + 30s 试跑"]
-    F --> G{"Tier-1 Watchdog 灾难熔断?"}
-    G -- "是" --> H
-    G -- "否" --> I{"DEB + Joint SLO 联合验收"}
-    I -- "accept" --> J["Commit 新配置 + 武装 Post-Commit Watchdog"]
-    I -- "reject" --> H
-    H --> K["记录情景记忆 + 异步 Dream 整合 MEMORY.md"]
-    J --> K
-    K --> B
-```
+![GuardTune Online Control Loop](assets/online_control_loop.jpg)
 
 ### 1.2 六大核心设计
 
