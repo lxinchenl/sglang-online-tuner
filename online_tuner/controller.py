@@ -2,7 +2,7 @@
 
 import json
 import time
-from math import hypot, isfinite
+from math import exp, hypot, isfinite
 from .agent import (
     ACTIONS,
     DIRECTIONS,
@@ -13,7 +13,15 @@ from .agent import (
     probe_hardware_profile,
     validate,
 )
-from .deb import ACCEPT, ALPHA, decide, has_severity_gain, lower
+from .deb import (
+    ACCEPT,
+    ALPHA,
+    decide,
+    has_severity_gain,
+    j2_regressed,
+    joint_slo_regressed,
+    lower,
+)
 from .dream import DreamAgent, should_trigger_dream
 from .memory import (
     MemoryStore,
@@ -42,6 +50,22 @@ def _safe_flags(score):
     return {m for m, (k, n) in score.counts.items() if n and lower(k, n) > ALPHA[m]}
 
 
+STARVATION_PRONE_POLICIES = frozenset({"lpm", "spf", "lof"})
+
+
+def _is_starvation_prone_switch(old, c):
+    """Return True if candidate switches into a non-aging, starvation-prone queue policy."""
+    return (
+        c.get("schedule_policy") != old.get("schedule_policy")
+        and c.get("schedule_policy") in STARVATION_PRONE_POLICIES
+    )
+
+
+def _action_signature(old, c):
+    """Canonical hashable key representing the knob changes proposed from old -> c."""
+    return tuple(sorted((k, c[k]) for k in c if c[k] != old.get(k)))
+
+
 def _is_risky_capacity_cut(old, c):
     """Return True if candidate cuts concurrency/prefill capacity or disables mixed chunking."""
     return (
@@ -50,6 +74,49 @@ def _is_risky_capacity_cut(old, c):
         or c["max_prefill_tokens"] < old["max_prefill_tokens"]
         or (bool(old.get("enable_mixed_chunk")) and not bool(c.get("enable_mixed_chunk")))
     )
+
+
+def post_commit_disaster(watch, v, slo, window_seconds=15):
+    """Detect severe post-commit runaway queueing, starvation, or Joint SLO collapse."""
+    if not watch or not v:
+        return set()
+    e = v["e"]
+    bw = watch["baseline_waiting"]
+    bj = watch["baseline_j2"]
+    bjs = watch.get("baseline_joint_slo")
+    cur_pol = watch["committed_cfg"].get("schedule_policy")
+    w_slope = queue_slope(v, window_seconds)
+    base_phi = watch.get("baseline_phi")
+    arrival_ratio = (
+        exp(v["phi"][0] - base_phi[0])
+        if base_phi is not None and v.get("phi") is not None
+        else 1.0
+    )
+    signals = set()
+    if (
+        cur_pol in STARVATION_PRONE_POLICIES
+        and e["waiting"] > max(18.0, 2.5 * bw + 10.0)
+        and (diverging(v) or w_slope > 0.35)
+        and (e.get("ttft_p95") or 0.0) > max(10.0, 2.0 * max(1.0, bj))
+    ):
+        signals.add("post_commit_starvation")
+    if (
+        arrival_ratio < 1.8
+        and e["waiting"] > max(22.0, 3.0 * bw + 12.0)
+        and (diverging(v) or w_slope > 0.5)
+        and e["j2"] > max(2.0 * bj, bj + 2.0)
+    ):
+        signals.add("post_commit_queue")
+    if (
+        arrival_ratio < 1.8
+        and bjs is not None
+        and v["score"].joint_slo is not None
+        and v["score"].joint_slo < bjs - 0.15
+        and e["j2"] > max(2.0 * bj, bj + 2.0)
+        and e["waiting"] > max(12.0, 2.0 * bw + 6.0)
+    ):
+        signals.add("post_commit_joint_collapse")
+    return signals
 
 
 def diverging(v):
@@ -172,6 +239,10 @@ class Controller:
         pre_switch_stale_norm=1.5,
         pre_switch_refresh=True,
         verify_rollback=True,
+        post_commit_watchdog=True,
+        action_cooldown_seconds=300,
+        action_fail_limit=2,
+        joint_max_drop=0.04,
         warmup_seconds=300,
     ):
         self.io = io
@@ -201,6 +272,16 @@ class Controller:
         self.max_attempts = int(max_attempts)
         self.verify_rollback = bool(verify_rollback)
         self.watchdog = bool(watchdog) if self.verify_rollback else False
+        self.post_commit_watchdog = (
+            bool(post_commit_watchdog) if (self.verify_rollback and self.watchdog) else False
+        )
+        self.action_cooldown_seconds = int(action_cooldown_seconds)
+        self.action_fail_limit = int(action_fail_limit)
+        self.joint_max_drop = float(joint_max_drop)
+        self.action_failures = {}
+        self.action_cooldowns = {}
+        self.post_commit_watch = None
+        self.post_commit_step = 15
         self.switchback = bool(switchback)
         self.severe_drift_norm = severe_drift_norm
         self.non_degradation = bool(non_degradation)
@@ -359,14 +440,79 @@ class Controller:
                     prev = set()
         return ((start + self.settle_seconds, start + step_s * n_steps),)
 
+    def _active_cooldown_sigs(self, now=None):
+        t = self.io.now() if now is None else now
+        expired = [sig for sig, exp_t in self.action_cooldowns.items() if t >= exp_t]
+        for sig in expired:
+            self.action_cooldowns.pop(sig, None)
+            self.action_failures.pop(sig, None)
+        return set(self.action_cooldowns.keys())
+
+    def _record_action_failure(self, old, c, *, force_cooldown=False, duration=None):
+        if not self.verify_rollback or self.action_cooldown_seconds <= 0:
+            return
+        sig = _action_signature(old, c)
+        if not sig:
+            return
+        cnt = self.action_failures.get(sig, 0) + 1
+        self.action_failures[sig] = cnt
+        if force_cooldown or cnt >= self.action_fail_limit:
+            dur = int(duration) if duration is not None else self.action_cooldown_seconds
+            exp_t = self.io.now() + dur
+            self.action_cooldowns[sig] = max(self.action_cooldowns.get(sig, 0.0), exp_t)
+            self.log(
+                "action_cooldown",
+                action=dict(sig),
+                failures=cnt,
+                until=round(self.action_cooldowns[sig], 1),
+                forced=bool(force_cooldown),
+            )
+
+    def _clear_action_cooldowns(self, reason):
+        if self.action_cooldowns or self.action_failures:
+            self.log("action_cooldowns_cleared", reason=reason, count=len(self.action_cooldowns))
+        self.action_cooldowns.clear()
+        self.action_failures.clear()
+
+    def _arm_post_commit_watch(self, prev_safe, committed_cfg, base_view, new_view):
+        if not self.post_commit_watchdog or prev_safe == committed_cfg:
+            self.post_commit_watch = None
+            return
+        ref = new_view or base_view
+        if not ref:
+            self.post_commit_watch = None
+            return
+        b_wait = float((base_view or ref)["e"].get("waiting") or 0.0)
+        n_wait = float(ref["e"].get("waiting") or 0.0)
+        b_j2 = float((base_view or ref)["score"].j) if isfinite((base_view or ref)["score"].j) else 1.0
+        n_j2 = float(ref["score"].j) if isfinite(ref["score"].j) else b_j2
+        b_js = (base_view or ref)["score"].joint_slo
+        n_js = ref["score"].joint_slo
+        ref_js = max(x for x in (b_js, n_js) if x is not None) if (b_js is not None or n_js is not None) else None
+        self.post_commit_watch = dict(
+            prev_safe=dict(prev_safe),
+            committed_cfg=dict(committed_cfg),
+            committed_at=self.io.now(),
+            baseline_waiting=min(b_wait, n_wait) if n_wait > 0 else b_wait,
+            baseline_j2=max(0.5, min(b_j2, n_j2)),
+            baseline_joint_slo=ref_js,
+            baseline_phi=ref["phi"],
+            changed=diff_config(prev_safe, committed_cfg),
+            consec_bad=0,
+        )
+
     def propose(self, base, reflection):
         errors = []
+        allow_cap_cut = bool(
+            getattr(self.agent, "allow_unconstrained_capacity_cut", False)
+        )
+        active_cd = set() if allow_cap_cut else self._active_cooldown_sigs()
         for _ in range(3):
             context = dict(
                 W_6d=base["phi"],
                 E=base["e"],
                 slo_ms=self.slo,
-                guard_limits=dict(token=0.01, ttft=0.05, ret=0.02),
+                guard_limits=dict(ALPHA),
                 trigger=self.reason,
                 current=self.current,
                 actions=ACTIONS,
@@ -381,6 +527,8 @@ class Controller:
                 ),
                 rejection_feedback=list(errors),
             )
+            if active_cd:
+                context["action_cooldowns"] = [dict(sig) for sig in sorted(active_cd, key=str)]
             base_parts = base.get("parts")
             v = self.anchor_shift(
                 base["phi"], base_parts[0][0] if base_parts else self.io.now()
@@ -403,9 +551,6 @@ class Controller:
                 already_tried = [
                     r["tried_cfg"] for r in (reflection or []) if r.get("tried_cfg")
                 ]
-                allow_cap_cut = bool(
-                    getattr(self.agent, "allow_unconstrained_capacity_cut", False)
-                )
                 c = validate(
                     proposal,
                     self.io.server.limits,
@@ -416,6 +561,7 @@ class Controller:
                     token_breached=(
                         True if allow_cap_cut else ("token" in _safe_flags(base["score"]))
                     ),
+                    cooled_down_sigs=active_cd,
                 )
                 append(
                     self.root / "agent.jsonl",
@@ -446,54 +592,118 @@ class Controller:
         if self.severe_drift_norm is not None and drift_norm >= self.severe_drift_norm:
             o_flags = _safe_flags(o["score"])
             n_flags = _safe_flags(n["score"])
-            risky_cut = _is_risky_capacity_cut(old, c)
-            unmitigated_breach = False
-            if n_flags:
-                if not o_flags or not (n_flags <= o_flags):
-                    unmitigated_breach = True
-                elif all(tot for _, tot in o["score"].counts.values()) and all(
-                    tot for _, tot in n["score"].counts.values()
-                ):
-                    if not has_severity_gain(
-                        o["score"],
-                        n["score"],
-                        o_flags,
-                        old_retract=o["e"].get("retract"),
-                        new_retract=n["e"].get("retract"),
-                        old_tpot=o["e"].get("tpot_ms"),
-                        new_tpot=n["e"].get("tpot_ms"),
-                    ):
-                        unmitigated_breach = True
-                else:
-                    unmitigated_breach = True
-            j_old = o["score"].j
-            j_new = n["score"].j
-            severe_j_degradation = (
-                isfinite(j_old)
-                and isfinite(j_new)
-                and j_new > max(self.drift_j_max_ratio * j_old, j_old + self.drift_j_abs_tol)
+            o_itl = o["e"].get("itl_p99") or 0.0
+            n_itl = n["e"].get("itl_p99")
+            # Low-RPS / bursty small-sample noise can produce large W_6d drift_norm even when
+            # a chunk cut decisively repairs severe ITL violations (e.g. 766ms -> 130ms on 4B).
+            # Let verified heavy-ITL chunk repairs proceed to normal DEB scoring instead of
+            # unconditionally rejecting them as risky_cut.
+            is_heavy_itl_repair = (
+                "token" in o_flags
+                and c["chunked_prefill_size"] < old["chunked_prefill_size"]
+                and c["schedule_policy"] == old["schedule_policy"]
+                and c["max_running_requests"] >= old["max_running_requests"]
+                and bool(c.get("enable_mixed_chunk")) == bool(old.get("enable_mixed_chunk"))
+                and o_itl > 1.5 * self.slo
+                and n_itl is not None
+                and n_itl <= 0.75 * o_itl
+                and not diverging(n)
+                and not j2_regressed(
+                    o["score"],
+                    n["score"],
+                    j_tol=self.drift_j_max_ratio,
+                    j_abs_tol=self.drift_j_abs_tol,
+                )
+                and not joint_slo_regressed(o["score"], n["score"], max_drop=self.joint_max_drop)
             )
-            if risky_cut or unmitigated_breach or severe_j_degradation:
-                reasons = []
-                if risky_cut:
-                    reasons.append("risky capacity reduction")
-                if unmitigated_breach:
-                    reasons.append(f"unmitigated guard breach ({','.join(sorted(n_flags))})")
-                if severe_j_degradation:
-                    reasons.append(f"severe J2 degradation ({j_old:.3f}->{j_new:.3f})")
+            if is_heavy_itl_repair:
                 self.log(
-                    "inconclusive_drift",
+                    "drift_itl_override",
                     reason=(
-                        f"regime drift during trial (norm={drift_norm:.2f} >= {self.severe_drift_norm}); "
-                        f"rollback due to {' + '.join(reasons)}"
+                        f"heavy ITL repair under small-sample drift (norm={drift_norm:.2f}, "
+                        f"itl_p99 {o_itl:.1f}->{n_itl:.1f}ms); forwarding to DEB"
                     ),
                 )
-                return "inconclusive", o, n
-            self.log(
-                "trial_drift",
-                reason=f"regime drift during trial (norm={drift_norm:.2f} >= {self.severe_drift_norm})",
-            )
-            return "accepted_drift", o, n
+            else:
+                risky_cut = _is_risky_capacity_cut(old, c)
+                risky_policy = _is_starvation_prone_switch(old, c)
+                risky_chunk_up = (
+                    "token" in o_flags
+                    and c["chunked_prefill_size"] > old["chunked_prefill_size"]
+                )
+                queue_div = diverging(n) and n["e"]["waiting_last"] >= max(
+                    8.0, 2.0 * (o["e"].get("waiting") or 0.0) + 4.0
+                )
+                joint_drop = joint_slo_regressed(
+                    o["score"], n["score"], max_drop=self.joint_max_drop
+                )
+                unmitigated_breach = False
+                if n_flags:
+                    if not o_flags or not (n_flags <= o_flags):
+                        unmitigated_breach = True
+                    elif all(tot for _, tot in o["score"].counts.values()) and all(
+                        tot for _, tot in n["score"].counts.values()
+                    ):
+                        if not has_severity_gain(
+                            o["score"],
+                            n["score"],
+                            o_flags,
+                            joint_max_drop=self.joint_max_drop,
+                            old_retract=o["e"].get("retract"),
+                            new_retract=n["e"].get("retract"),
+                            old_tpot=o["e"].get("tpot_ms"),
+                            new_tpot=n["e"].get("tpot_ms"),
+                            old_itl_p99=o["e"].get("itl_p99"),
+                            new_itl_p99=n["e"].get("itl_p99"),
+                            slo_ms=self.slo,
+                        ):
+                            unmitigated_breach = True
+                    else:
+                        unmitigated_breach = True
+                j_old = o["score"].j
+                j_new = n["score"].j
+                severe_j_degradation = (
+                    isfinite(j_old)
+                    and isfinite(j_new)
+                    and j_new > max(self.drift_j_max_ratio * j_old, j_old + self.drift_j_abs_tol)
+                )
+                if (
+                    risky_cut
+                    or risky_policy
+                    or risky_chunk_up
+                    or unmitigated_breach
+                    or severe_j_degradation
+                    or queue_div
+                    or joint_drop
+                ):
+                    reasons = []
+                    if risky_cut:
+                        reasons.append("risky capacity reduction")
+                    if risky_policy:
+                        reasons.append(f"starvation-prone policy switch ({c['schedule_policy']})")
+                    if risky_chunk_up:
+                        reasons.append("chunk increase under token breach")
+                    if unmitigated_breach:
+                        reasons.append(f"unmitigated guard breach ({','.join(sorted(n_flags))})")
+                    if severe_j_degradation:
+                        reasons.append(f"severe J2 degradation ({j_old:.3f}->{j_new:.3f})")
+                    if queue_div:
+                        reasons.append("diverging queue")
+                    if joint_drop:
+                        reasons.append("joint SLO regression")
+                    self.log(
+                        "inconclusive_drift",
+                        reason=(
+                            f"regime drift during trial (norm={drift_norm:.2f} >= {self.severe_drift_norm}); "
+                            f"rollback due to {' + '.join(reasons)}"
+                        ),
+                    )
+                    return "inconclusive", o, n
+                self.log(
+                    "trial_drift",
+                    reason=f"regime drift during trial (norm={drift_norm:.2f} >= {self.severe_drift_norm})",
+                )
+                return "accepted_drift", o, n
         if self.switchback:
             if not comparable(o, n):
                 self._last_trial_meta["switchback_used"] = True
@@ -527,21 +737,42 @@ class Controller:
                 break
         if not o or not n:
             return "inconclusive", o, n
-        return (
-            decide(
-                o["score"],
-                n["score"],
-                non_degradation=self.non_degradation,
-                j_tol=self.j_degradation_tol,
-                j_abs_tol=self.j_abs_tol,
-                old_retract=o["e"].get("retract"),
-                new_retract=n["e"].get("retract"),
-                old_tpot=o["e"].get("tpot_ms"),
-                new_tpot=n["e"].get("tpot_ms"),
-            ),
-            o,
-            n,
+        allow_nd = (
+            not (self.reason or "").startswith("guard:")
+            and not (
+                _is_starvation_prone_switch(old, c)
+                and (o["e"].get("waiting") or 0.0) >= 1.0
+            )
         )
+        verdict = decide(
+            o["score"],
+            n["score"],
+            non_degradation=self.non_degradation,
+            allow_non_degradation=allow_nd,
+            j_tol=self.j_degradation_tol,
+            j_abs_tol=self.j_abs_tol,
+            joint_max_drop=self.joint_max_drop,
+            old_retract=o["e"].get("retract"),
+            new_retract=n["e"].get("retract"),
+            old_tpot=o["e"].get("tpot_ms"),
+            new_tpot=n["e"].get("tpot_ms"),
+            old_itl_p99=o["e"].get("itl_p99"),
+            new_itl_p99=n["e"].get("itl_p99"),
+            slo_ms=self.slo,
+        )
+        if (
+            verdict in ACCEPT
+            and diverging(n)
+            and n["e"]["waiting_last"] >= max(8.0, 2.0 * (o["e"].get("waiting") or 0.0) + 4.0)
+        ):
+            self.log(
+                "queue_diverging_reject",
+                verdict_before=verdict,
+                waiting_first=round(n["e"]["waiting_first"], 2),
+                waiting_last=round(n["e"]["waiting_last"], 2),
+            )
+            verdict = "queue_diverging"
+        return verdict, o, n
 
     def fault(self, tried, old, reason):
         self.history.block(tried, reason)
@@ -669,11 +900,15 @@ class Controller:
 
     def episode(self, parts, why):
         self.reason = why
+        if why == "arrival_drift":
+            self._clear_action_cooldowns("arrival_drift")
         self.last_safe = self.current
         old = self.current.copy()
+        episode_initial_old = old.copy()
         base = self.view(parts, "before")
         if not base:
             return
+        episode_initial_base = base
         initial_before = summarize_view_facts(base, self.io.obs, config=old)
         attempt_records = []
         self.log("episode", reason=why, baseline=old)
@@ -691,6 +926,8 @@ class Controller:
             proposal, c = self.propose(base, feedback)
             propose_latency_s = round(max(0.0, self.io.now() - propose_t0), 2)
             if c is None or self.io.now() + self.trial_seconds > self.io.seconds:
+                if c is None and attempt == 1 and self._active_cooldown_sigs() and why.startswith("guard:"):
+                    status = "budget_exhausted"
                 break
 
             old_refreshed = False
@@ -888,10 +1125,19 @@ class Controller:
                 )
             attempt_records.append(att_record)
             self.log("trial_result", attempt=attempt, decision=decision)
+            if not accepted and decision != "tier0":
+                self._record_action_failure(
+                    old,
+                    c,
+                    force_cooldown=(decision in ("watchdog_reject", "queue_diverging")),
+                )
             if decision in ("repair", "gain", "non_degraded"):
+                self._arm_post_commit_watch(old, c, o or base, n)
                 self._record_memory_episode(why, initial_before, attempt_records, "commit")
                 return self.exit("commit", n)
             if decision in ("accepted_drift", "direct_apply"):
+                if decision == "accepted_drift":
+                    self._arm_post_commit_watch(old, c, o or base, n)
                 self._record_memory_episode(why, initial_before, attempt_records, decision)
                 self.last_safe = c
                 self.cool_until = 0
@@ -962,6 +1208,7 @@ class Controller:
             except Horizon:
                 break
         if banked is not None and self.current == old:
+            self._arm_post_commit_watch(episode_initial_old, old, episode_initial_base, banked)
             self._record_memory_episode(why, initial_before, attempt_records, "commit")
             return self.exit("commit", banked)
         self._record_memory_episode(why, initial_before, attempt_records, status)
@@ -978,16 +1225,107 @@ class Controller:
                 self.prev_shift = None
                 start = self.io.now()
 
+    def _check_post_commit_watchdog(self, end):
+        """Continuous post-commit protection: roll back runaway committed configs without waiting for LLM."""
+        watch = self.post_commit_watch
+        if not self.post_commit_watchdog or not watch:
+            return False
+        if self.current != watch["committed_cfg"]:
+            self.post_commit_watch = None
+            return False
+        step = self.post_commit_step
+        v = self.view(((max(watch["committed_at"], end - step), end),), "post_commit_watch", end)
+        if not v:
+            watch["consec_bad"] = 0
+            return False
+        sigs = post_commit_disaster(watch, v, self.slo, window_seconds=step)
+        if sigs:
+            watch["consec_bad"] = watch.get("consec_bad", 0) + 1
+            if watch["consec_bad"] >= 2:
+                prev_safe = watch["prev_safe"]
+                bad_cfg = watch["committed_cfg"]
+                self.switch(prev_safe, "post_commit_rollback")
+                self.last_safe = prev_safe
+                self.post_commit_watch = None
+                self.prev_flags = set()
+                self.prev_shift = None
+                self.hold_until = 0
+                self.hold_baseline = None
+                self.cool_until = end + min(60, self.trial_seconds)
+                self._record_action_failure(
+                    prev_safe,
+                    bad_cfg,
+                    force_cooldown=True,
+                    duration=max(600, 2 * self.action_cooldown_seconds),
+                )
+                self.log(
+                    "post_commit_watchdog",
+                    signals=sorted(sigs),
+                    rolled_back_from=bad_cfg,
+                    restored_to=prev_safe,
+                    waiting=round(v["e"]["waiting"], 2),
+                    j2=round(v["e"]["j2"], 3),
+                    joint_slo_pct=v["e"].get("joint_slo_pct"),
+                    ttft_p95=round(v["e"]["ttft_p95"], 3) if v["e"].get("ttft_p95") is not None else None,
+                    elapsed_since_commit_s=round(end - watch["committed_at"], 1),
+                )
+                self._record_memory_episode(
+                    "post_commit_watchdog",
+                    summarize_view_facts(v, self.io.obs, config=bad_cfg),
+                    [
+                        {
+                            "attempt": 1,
+                            "before": None,
+                            "action": {
+                                "changed": watch["changed"],
+                                "rationale": "post-commit watchdog detected delayed degradation and restored prev_safe",
+                                "predicted_effects": {},
+                            },
+                            "after": summarize_view_facts(v, self.io.obs, config=bad_cfg),
+                            "outcome": {
+                                "verdict": "post_commit_rollback",
+                                "accepted": False,
+                                "rolled_back": True,
+                                "watchdog_signals": sorted(sigs),
+                            },
+                        }
+                    ],
+                    "post_commit_rollback",
+                )
+                return True
+        else:
+            watch["consec_bad"] = 0
+        return False
+
     def steady(self, start):
         next_guard = start + self.guard_window
         previous_hold_drift = None
         entry_start = start
         next_entry = start + self.entry
+        next_pcw = (
+            start + self.post_commit_step
+            if (self.post_commit_watchdog and self.post_commit_watch)
+            else float("inf")
+        )
         before_span = self.trial_seconds - self.settle_seconds
-        while min(next_guard, next_entry) <= self.io.seconds:
-            end = min(next_guard, next_entry)
+        while min(next_guard, next_entry, next_pcw) <= self.io.seconds:
+            end = min(next_guard, next_entry, next_pcw)
             self.io.wait(end)
             reason = None
+            if end == next_pcw:
+                rolled = self._check_post_commit_watchdog(end)
+                if rolled:
+                    previous_hold_drift = None
+                    entry_start = self.io.now()
+                    next_guard = entry_start + self.guard_window
+                    next_entry = entry_start + self.entry
+                    next_pcw = float("inf")
+                    continue
+                next_pcw = (
+                    end + self.post_commit_step
+                    if (self.post_commit_watchdog and self.post_commit_watch)
+                    else float("inf")
+                )
             if end == next_guard:
                 v = self.view(((end - self.guard_window, end),), "guard", end)
                 next_guard += self.guard_window
@@ -1064,4 +1402,9 @@ class Controller:
                 )
                 next_guard = entry_start + self.guard_window
                 next_entry = entry_start + self.entry
+                next_pcw = (
+                    entry_start + self.post_commit_step
+                    if (self.post_commit_watchdog and self.post_commit_watch)
+                    else float("inf")
+                )
         self.io.wait(self.io.seconds)

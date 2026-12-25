@@ -180,6 +180,9 @@ class Observation:
         outputs = []
         pending = []
         frozen = []
+        ttft_ok_cnt = 0
+        tpot_ok_cnt = 0
+        joint_ok_cnt = 0
         for r in cohort:
             first = r.times[0] if r.times else float("inf")
             if first > next(b for a, b in parts if a <= r.start < b):
@@ -188,10 +191,27 @@ class Observation:
             s = ttft / (1 + r.length / 20000)
             scores.append(s)
             delays.append(ttft)
+            ts_asof = [t for t in r.times if t <= asof]
+            if len(ts_asof) > 1:
+                req_tpot = 1000.0 * (ts_asof[-1] - ts_asof[0]) / (len(ts_asof) - 1)
+                tp_ok = req_tpot <= self.slo_ms
+            else:
+                tp_ok = True
+            tt_ok = s <= 2.0
+            if tt_ok:
+                ttft_ok_cnt += 1
+            if tp_ok:
+                tpot_ok_cnt += 1
+            if tt_ok and tp_ok:
+                joint_ok_cnt += 1
             if first > asof:
                 pending.append(r.rid)
             if r.out is not None and r.end <= asof:
                 outputs.append(r.out)
+        n_cohort = max(1, len(cohort))
+        ttft_slo_rate = ttft_ok_cnt / n_cohort
+        tpot_slo_rate = tpot_ok_cnt / n_cohort
+        joint_slo_rate = joint_ok_cnt / n_cohort
         gaps = []
         generated = 0
         tpots = []
@@ -219,7 +239,7 @@ class Observation:
             "ret": (len(ret), len(active)),
         }
         j = sqrt(avg([s * s for s in scores]))
-        score = Score(counts, j, len(pending))
+        score = Score(counts, j, len(pending), joint_slo=joint_slo_rate)
         samples = [s for s in self.samples if in_window(s["t"])]
 
         def vals(key):
@@ -249,6 +269,9 @@ class Observation:
         waiting = vals("waiting")
         e = dict(
             j2=j,
+            joint_slo_pct=round(100.0 * joint_slo_rate, 2),
+            ttft_slo_pct=round(100.0 * ttft_slo_rate, 2),
+            tpot_slo_pct=round(100.0 * tpot_slo_rate, 2),
             itl_p99=q(gaps, 0.99),
             ttft_p50=q(delays, 0.5),
             ttft_p95=q(delays, 0.95),

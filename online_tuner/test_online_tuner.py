@@ -875,7 +875,7 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(self.ctl.history.blocked, [tried])
 
     def test_effective_max_running_down_binds_below_observed_running(self):
-        from .agent import enrich_context
+        from online_tuner.agent import enrich_context
 
         actions = dict(DEFAULT)
         actions = {
@@ -914,7 +914,7 @@ class ControllerTests(unittest.TestCase):
 
     def test_traffic_accepts_batched_sse_token_jumps(self):
         import io as pyio
-        from .traffic import Traffic
+        from online_tuner.traffic import Traffic
 
         class FakeServer:
             ready = Mock(wait=Mock(return_value=True), is_set=Mock(return_value=True))

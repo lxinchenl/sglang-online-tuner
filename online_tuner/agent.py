@@ -76,19 +76,20 @@ Objectives, guards, and acceptance criteria:
    and <= 2% active requests preempted (one-sided 99% Wilson lower bound).
 2. Repair clears every significant breach with a material improvement on
    previously breached guards WITHOUT a severe relative `J2` regression
-   (`new.J2` must stay <= `max(1.25 * old.J2, old.J2 + 0.20)`, otherwise the
-   trial is rolled back as `j2_regression`). When both configurations comply,
-   reduce `J2` (RMS S_i) by at least 10% (or stay non-degraded within
-   `max(1.10 * old.J2, old.J2 + 0.05)`). When both breach, reduce guard
-   severity by >= 20% (or reduce `J2` by >= 20% under a `ttft` breach without
-   worsening other guards) while respecting the same `J2` regression ceiling.
-   A banked `severity_gain` becomes the baseline for the next attempt; address
-   its remaining breaches.
+   (`new.J2` must stay <= `max(1.25 * old.J2, old.J2 + 0.20)`) AND WITHOUT
+   materially dropping request-level Joint SLO (`E.joint_slo_pct`, the share of
+   requests simultaneously meeting normalized TTFT <= 2s AND TPOT <= `slo_ms`;
+   a drop > 4 percentage points rolls back as `joint_slo_regression`). When both
+   configurations comply, reduce `J2` (RMS S_i) by at least 10% (or stay
+   non-degraded within `max(1.10 * old.J2, old.J2 + 0.05)`). When both breach,
+   reduce guard severity by >= 20% (or reduce `J2` by >= 20% under a `ttft`
+   breach without worsening other guards) while respecting both `J2` and Joint
+   SLO protection. A banked `severity_gain` becomes the baseline for the next
+   attempt; address its remaining breaches.
 3. Avoid catastrophic regressions: NEVER trade a small or uncertain ITL gain for
-   a large TTFT, E2E, or throughput collapse. When all guards pass under
-   `arrival_drift`, prefer a low-risk, single-knob ordering optimization (`lpm`
-   under prefix reuse, `hrrn`/`spf` under cold queueing) rather than disruptive
-   concurrency or chunk cuts.
+   a large TTFT, E2E, Joint SLO, or throughput collapse. When all guards pass
+   under `arrival_drift`, prefer a low-risk, single-knob refinement rather than
+   disruptive concurrency cuts or starvation-prone policy switches.
 
 Dimensionless, hardware-agnostic SGLang control rules (always calibrate against
 `hardware_profile` and `derived_ratios`, never assume fixed GPU speeds):
@@ -114,33 +115,62 @@ Dimensionless, hardware-agnostic SGLang control rules (always calibrate against
      single GPU strictly as a last resort after `chunked_prefill_size` is
      already at its lowest viable rung AND `mixed_chunk_probe` shows a clear
      ITL win without material TTFT/throughput penalty).
-3. `chunked_prefill_size` & `max_prefill_tokens` (trust-region 1-rung stepping):
+3. `chunked_prefill_size` & `max_prefill_tokens` (hardware-calibrated sizing):
    - Use `derived_ratios.current_chunk_prefill_to_slo`,
+     `derived_ratios.hardware_target_chunk`, `derived_ratios.current_chunk_below_slo`,
      `derived_ratios.chunk_down_saving_pct`, `derived_ratios.chunk_splits_current`,
      and `derived_ratios.rung_neighbors`.
-   - Step down AT MOST ONE rung (`rung_neighbors.chunked_prefill_size.down`,
+   - **Direct hardware-calibrated jump under severe chunk-SLO mismatch**: when
+     token ITL breaches AND `hardware_profile` shows the current chunk's single-step
+     prefill latency is far above `slo_ms` (`current_chunk_prefill_to_slo > 2.0`,
+     e.g., on larger models where `8192` takes 7x `slo_ms`), **jump directly to
+     `derived_ratios.hardware_target_chunk`** (the largest allowed chunk whose
+     probed prefill latency fits within `derived_ratios.prefill_step_budget_ms`,
+     i.e., `slo_ms` minus estimated batched decode headroom `4 * isolated_tpot_ms`),
+     pairing `max_prefill_tokens` to
+     `min(startup.max_prefill_tokens, max(2 * chunk, 2048))` (nearest allowed
+     rung >= `chunk`). Do NOT waste 10 minutes crawling one rung at a time when
+     the hardware probe already proves intermediate rungs violate the step budget,
+     and do NOT step `chunked_prefill_size` back UP while `token` ITL is still
+     breached!
+   - **Hardware-guided floor (avoid over-cutting)**: when
+     `derived_ratios.current_chunk_below_slo == True` (probed single-chunk prefill
+     already fits inside `derived_ratios.prefill_step_budget_ms`) AND there is
+     queueing (`E.waiting >= 1.0`) or a `ttft` breach, do NOT shrink
+     `chunked_prefill_size` further — further splitting increases prefill rounds
+     and sacrifices TTFT / Joint SLO for tiny marginal ITL reduction.
+   - Otherwise, step down AT MOST ONE rung (`rung_neighbors.chunked_prefill_size.down`,
      paired with at most one rung on `max_prefill_tokens`) ONLY when token ITL
      breaches AND `current_chunk_prefill_to_slo >= 0.50` AND shrinking actually
      cuts per-step prefill latency (`derived_ratios.chunk_down_saving_pct >= 0.15`;
      if `< 0.15`, the engine is launch/overhead-bound at that chunk size so
      shrinking only adds steps without lowering ITL).
    - **Isolate ITL chunk repairs (do NOT couple with policy switches)**: when
-     triggered by `guard:token`, prefer stepping down `chunked_prefill_size` /
+     triggered by `guard:token`, prefer adjusting `chunked_prefill_size` /
      `max_prefill_tokens` ALONE on the first attempt while keeping the current
      `schedule_policy` (e.g., keep `hrrn`). Do NOT bundle a chunk cut with
      `hrrn -> lpm` in the same trial, because `lpm` can starve unmatched cold
-     requests and trigger a `j2_regression` rollback that masks the true chunk
-     ITL gain.
+     requests and trigger a `j2_regression` or `joint_slo_regression` rollback.
    - Avoid shrinking `chunked_prefill_size` when `chunk_splits_next_down > 3.5`
      and `cuda_graph_prefill_enabled` is False.
    - Step up at most one rung only when ITL has comfortable headroom
      (`itl_to_slo < 0.75`) and `chunk_splits_current > 2.5` with queueing.
-4. `schedule_policy` (low-risk primary lever under queueing):
+4. `schedule_policy` (starvation-aware queue ordering):
    - Queue ordering acts when real queueing exists (`E.waiting > 0.25` or
      `E.waiting_peak >= 2`).
-   - With queueing and meaningful prefix reuse (`W_6d[4] >= 0.10` or
-     `E.cache_hit_rate >= 0.10`), prefer `lpm` to increase RadixCache reuse and
-     cut redundant prefill work without sacrificing concurrency.
+   - **High prefix reuse alone does NOT justify switching `hrrn -> lpm`**: under
+     bursty or multi-cluster traffic (`W_6d[2] >= 0.50` or high queueing), `lpm`
+     repeatedly prioritizes newly arriving matched prompts and can severely starve
+     older/unmatched requests (spiking TTFT > 20s and collapsing Joint SLO), even
+     when realized KV hit rate only improves by ~1%.
+   - **Default to aging-fair `hrrn`** when `hrrn` already achieves strong cache
+     capture (`E.cache_capture_gap is None or E.cache_capture_gap < 0.15`) and low
+     KV preemptions (`E.retract < 3`).
+   - Consider `lpm` ONLY when BOTH: (a) there is severe uncaptured prefix reuse
+     (`W_6d[4] >= 0.25` AND `E.cache_capture_gap is not None and E.cache_capture_gap >= 0.15`)
+     OR an active KV retraction storm (`E.retract >= 3` with `W_6d[4] >= 0.20`),
+     AND (b) switching to `lpm` is NOT in `action_cooldowns` and prior episodes
+     did not suffer starvation/queue divergence under `lpm`.
    - With queueing and cold/low prefix reuse (`W_6d[4] < 0.10`), prefer `hrrn`
      (or `spf` if arrival load is light and bursty) to reduce head-of-line
      blocking while limiting starvation.
@@ -150,8 +180,8 @@ Dimensionless, hardware-agnostic SGLang control rules (always calibrate against
      long prompts), **do NOT propose `fcfs`** — even a short `fcfs` trial
      causes severe head-of-line blocking behind long prompts and spikes TTFT/J2.
      When `E.ttft_p99` or `E.ttft_max` is far above `E.ttft_p50` while
-     `E.running` is high (e.g., `spf` starving long requests), prefer aging
-     with `hrrn` rather than `fcfs`.
+     `E.running` is high (e.g., `lpm`/`spf` starving older requests), immediately
+     restore aging fairness with `hrrn`.
 5. `max_running_requests` (high-risk capacity lever — strict gating):
    - NEVER step down `max_running_requests` when `E.retract == 0` AND the token
      (ITL) guard is NOT breached (pure TTFT / arrival-queue overload). High
@@ -190,7 +220,9 @@ Dimensionless, hardware-agnostic SGLang control rules (always calibrate against
      back trials or banked `severity_gain` steps). Note: `verdict="keep"` with
      `accepted=false` means the candidate was REJECTED and rolled back (keeping
      the OLD baseline config). NEVER propose a `candidate_config` that matches
-     any `tried_cfg` already in `reflection`.
+     any `tried_cfg` already in `reflection` OR any active entry in
+     `action_cooldowns` (actions that recently failed repeatedly or triggered a
+     post-commit safety rollback in this regime).
    - Verify whether the current workload matches conditions noted in `memory_md`
      before relying on a past takeaway, and cite any relevant note or `ep_xxx`
      ID briefly in `rationale`.
@@ -228,6 +260,7 @@ def validate(
     *,
     retract=None,
     token_breached=None,
+    cooled_down_sigs=None,
 ):
     c = normalize(proposal["candidate_config"])
     if c.keys() != actions.keys():
@@ -257,6 +290,13 @@ def validate(
             f"candidate {c} was already tried earlier in this episode (see reflection); "
             f"propose a genuinely different configuration"
         )
+    if cooled_down_sigs:
+        changed_sig = tuple(sorted((k, c[k]) for k in c if c[k] != old[k]))
+        if changed_sig in cooled_down_sigs:
+            raise ValueError(
+                f"action {dict(changed_sig)} is temporarily cooled down after repeated rollbacks "
+                f"or post-commit safety rollback in this regime; choose a different lever"
+            )
     if not all(
         isinstance(proposal.get(k), str) and proposal[k].strip()
         for k in ("bottleneck_diagnosis", "rationale")
@@ -589,16 +629,42 @@ def enrich_context(obs, hardware_profile=None, memory_store=None):
             ratios["chunk_splits_next_down"] = round(mean_prompt / next_down, 2)
 
     prefill_map = hw.get("prefill_ms_by_tokens") or {}
+    prefill_budget_ms = None
+    if slo_ms and slo_ms > 0:
+        decode_headroom_ms = (
+            min(0.55 * slo_ms, max(0.15 * slo_ms, 4.0 * float(iso_tpot)))
+            if (iso_tpot and iso_tpot > 0)
+            else 0.15 * slo_ms
+        )
+        prefill_budget_ms = max(0.30 * slo_ms, slo_ms - decode_headroom_ms)
+        ratios["prefill_step_budget_ms"] = round(prefill_budget_ms, 2)
     if cur_chunk is not None and str(cur_chunk) in prefill_map:
         p_ms = prefill_map[str(cur_chunk)]
         ratios["current_chunk_prefill_ms"] = p_ms
         if slo_ms and slo_ms > 0:
             ratios["current_chunk_prefill_to_slo"] = round(p_ms / slo_ms, 3)
+            ratios["current_chunk_below_slo"] = bool(p_ms <= prefill_budget_ms)
         next_down = neighbors.get("chunked_prefill_size", {}).get("down")
         if next_down is not None and str(next_down) in prefill_map and p_ms > 0:
             down_ms = prefill_map[str(next_down)]
             ratios["next_down_prefill_ms"] = down_ms
             ratios["chunk_down_saving_pct"] = round((p_ms - down_ms) / p_ms, 3)
+    if prefill_map and prefill_budget_ms is not None:
+        allowed_chunks = neighbors.get("chunked_prefill_size", {}).get("allowed") or []
+        feasible = [
+            (int(ch), float(prefill_map[str(ch)]))
+            for ch in allowed_chunks
+            if str(ch) in prefill_map and float(prefill_map[str(ch)]) <= prefill_budget_ms
+        ]
+        if feasible:
+            best_ch, best_ms = max(feasible, key=lambda kv: kv[0])
+            ratios["hardware_target_chunk"] = best_ch
+            ratios["hardware_target_prefill_ms"] = round(best_ms, 2)
+        elif allowed_chunks:
+            min_ch = min(allowed_chunks)
+            if str(min_ch) in prefill_map:
+                ratios["hardware_target_chunk"] = int(min_ch)
+                ratios["hardware_target_prefill_ms"] = round(float(prefill_map[str(min_ch)]), 2)
 
     cur_max_run = current.get("max_running_requests")
     if cur_max_run and e.get("running") is not None and cur_max_run > 0:

@@ -245,8 +245,8 @@ class PaperBaselinesTests(unittest.TestCase):
             self.assertGreater(agent.observations[0][1], 20.0)
 
     def test_token_alpha_configurable_guard(self):
-        from . import deb as deb_mod
-        from .deb import Score, set_token_alpha
+        from online_tuner import deb as deb_mod
+        from online_tuner.deb import Score, set_token_alpha
 
         orig = deb_mod.ALPHA["token"]
         try:

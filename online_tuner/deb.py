@@ -34,6 +34,7 @@ class Score:
     counts: dict
     j: float
     pending: int = 0
+    joint_slo: float | None = None
 
     def flags(self, delta=0.01):
         return {m for m, (k, n) in self.counts.items() if lower(k, n, delta) > ALPHA[m]}
@@ -59,6 +60,13 @@ def j2_regressed(old, new, j_tol=1.25, j_abs_tol=0.20):
     return new.j > ceiling
 
 
+def joint_slo_regressed(old, new, max_drop=0.04):
+    """Return True if request-level Joint SLO (TTFT<=2 & TPOT<=slo_ms) dropped materially."""
+    if old.joint_slo is None or new.joint_slo is None:
+        return False
+    return new.joint_slo < old.joint_slo - max_drop
+
+
 def has_severity_gain(
     old,
     new,
@@ -66,13 +74,19 @@ def has_severity_gain(
     *,
     repair_j_tol=1.25,
     repair_j_abs_tol=0.20,
+    joint_max_drop=0.04,
     old_retract=None,
     new_retract=None,
     old_tpot=None,
     new_tpot=None,
+    old_itl_p99=None,
+    new_itl_p99=None,
+    slo_ms=None,
 ):
-    """Check >=20% breach mitigation using relative J2 change amplitude or active retract-storm relief."""
+    """Check >=20% breach mitigation using relative J2/ITL change amplitude or active retract-storm relief."""
     if j2_regressed(old, new, j_tol=repair_j_tol, j_abs_tol=repair_j_abs_tol):
+        return False
+    if joint_slo_regressed(old, new, max_drop=joint_max_drop):
         return False
     u_old = old.severity()
     u_new = new.severity()
@@ -82,6 +96,19 @@ def has_severity_gain(
         non_ttft = [m for m in ALPHA if m != "ttft"]
         u_nt_old = old.severity(non_ttft)
         u_nt_new = new.severity(non_ttft)
+        if isfinite(u_nt_old) and isfinite(u_nt_new) and u_nt_new <= 1.05 * u_nt_old:
+            return True
+    if (
+        "token" in was
+        and old_itl_p99 is not None
+        and new_itl_p99 is not None
+        and slo_ms is not None
+        and old_itl_p99 > 1.5 * slo_ms
+        and new_itl_p99 <= 0.75 * old_itl_p99
+    ):
+        non_token = [m for m in ALPHA if m != "token"]
+        u_nt_old = old.severity(non_token)
+        u_nt_new = new.severity(non_token)
         if isfinite(u_nt_old) and isfinite(u_nt_new) and u_nt_new <= 1.05 * u_nt_old:
             return True
     if (
@@ -106,14 +133,19 @@ def decide(
     margin=0.1,
     *,
     non_degradation=False,
+    allow_non_degradation=True,
     j_tol=1.10,
     j_abs_tol=0.05,
     repair_j_tol=1.25,
     repair_j_abs_tol=0.20,
+    joint_max_drop=0.04,
     old_retract=None,
     new_retract=None,
     old_tpot=None,
     new_tpot=None,
+    old_itl_p99=None,
+    new_itl_p99=None,
+    slo_ms=None,
 ):
     if not all(n for s in (old, new) for _, n in s.counts.values()):
         return "inconclusive"
@@ -126,17 +158,23 @@ def decide(
                 return "insufficient_repair"
         if j2_regressed(old, new, j_tol=repair_j_tol, j_abs_tol=repair_j_abs_tol):
             return "j2_regression"
+        if joint_slo_regressed(old, new, max_drop=joint_max_drop):
+            return "joint_slo_regression"
         return "repair"
     if now and not was:
         return "new_breach"
     if not was:
-        if non_degradation:
+        if non_degradation and allow_non_degradation:
             if not isfinite(new.j):
                 return "degraded"
+            if joint_slo_regressed(old, new, max_drop=joint_max_drop):
+                return "joint_slo_regression"
             if new.j <= (1 - margin) * old.j:
                 return "gain"
             ceiling = max(j_tol * old.j, old.j + j_abs_tol)
             return "non_degraded" if new.j <= ceiling else "degraded"
+        if joint_slo_regressed(old, new, max_drop=joint_max_drop):
+            return "joint_slo_regression"
         return "gain" if isfinite(new.j) and new.j <= (1 - margin) * old.j else "keep"
     if now - was:
         return "new_breach"
@@ -148,10 +186,14 @@ def decide(
             was,
             repair_j_tol=repair_j_tol,
             repair_j_abs_tol=repair_j_abs_tol,
+            joint_max_drop=joint_max_drop,
             old_retract=old_retract,
             new_retract=new_retract,
             old_tpot=old_tpot,
             new_tpot=new_tpot,
+            old_itl_p99=old_itl_p99,
+            new_itl_p99=new_itl_p99,
+            slo_ms=slo_ms,
         )
         else "still_breached"
     )

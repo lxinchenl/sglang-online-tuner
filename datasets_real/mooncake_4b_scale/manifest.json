@@ -1,0 +1,21 @@
+{
+  "source_sha256": "227c1b65ba7c538b219eadb76d6f6eac4e9e313f68121050cb5e79cbd559b906",
+  "source_name": "mooncake_toolagent_20m",
+  "source_rate_scale": 0.65,
+  "source_start_s": 703.8461538461538,
+  "source_end_s": 1036.1538461538462,
+  "rate_scale": 0.18,
+  "relative_scale": 0.2769230769230769,
+  "requests": 1384,
+  "duration_seconds": 1200,
+  "stream_sha256": "b7ee21f16c7410ae7e8610aab96ccd687d42b67a3b5a0d586a8a1b6ab99895b7",
+  "transform": "Contiguous window centered on the highest offered minute of the frozen trace. Only timestamps transformed.",
+  "stages": [
+    {
+      "start_s": 0,
+      "end_s": 1200,
+      "requests": 1384,
+      "trace": "toolagent"
+    }
+  ]
+}

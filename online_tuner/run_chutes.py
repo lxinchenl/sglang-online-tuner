@@ -25,6 +25,7 @@ from .baselines import (
     OnlineBOAgent,
 )
 from .controller import Controller
+from .memory import MemoryStore, compute_hw_fingerprint
 from .multi_knob_rule import MultiKnobRuleController
 from .observation import Observation, TRIGGER, q
 from .report import render
@@ -332,6 +333,23 @@ def summarize_chutes_metrics(root, duration_s):
     return out
 
 
+def startup_probe(ctl, info, *, enabled, probe_mixed):
+    if not enabled or not hasattr(ctl, "probe_hardware"):
+        return None
+    return ctl.probe_hardware(
+        info=info,
+        candidate_chunks=agent_mod.ACTIONS["chunked_prefill_size"],
+        probe_mixed=probe_mixed,
+    )
+
+
+def unprobed_memory(no_probe, memory_dir):
+    # The probe normally mounts memory. Keep Dream and episodic feedback in this arm.
+    if no_probe and memory_dir is not None:
+        return MemoryStore(memory_dir, compute_hw_fingerprint(None))
+    return None
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--trace", type=Path, required=True)
@@ -352,6 +370,8 @@ def main():
     p.add_argument("--gptuner-knowledge", type=Path, default=None)
     p.add_argument("--gptuner-coarse-budget", type=int, default=6)
     p.add_argument("--no-pre-switch-refresh", action="store_true")
+    p.add_argument("--no-probe", action="store_true",
+                   help="Skip hardware calibration and probe-derived features only")
     p.add_argument(
         "--no-verify",
         action="store_true",
@@ -495,6 +515,7 @@ def main():
             k=5,
             min_requests=2,
             memory_dir=use_memory_dir,
+            memory_store=unprobed_memory(a.no_probe, use_memory_dir),
             memory_readonly=a.memory_readonly,
             dream_every=a.dream_every,
             probe_mixed=a.probe_mixed,
@@ -515,12 +536,9 @@ def main():
     hw_profile = None
     try:
         info, response = server.prepare(initial)
-        if hasattr(ctl, "probe_hardware") and not use_naive_ablation:
-            hw_profile = ctl.probe_hardware(
-                info=info,
-                candidate_chunks=agent_mod.ACTIONS["chunked_prefill_size"],
-                probe_mixed=a.probe_mixed,
-            )
+        hw_profile = startup_probe(
+            ctl, info, enabled=not (a.no_probe or use_naive_ablation), probe_mixed=a.probe_mixed
+        )
         if hasattr(ctl, "safe_configs"):
             ctl.safe_configs.insert(0, {
                 "schedule_policy": "fcfs",

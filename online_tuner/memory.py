@@ -183,11 +183,10 @@ class MemoryStore:
     def load_episodes(self):
         if not self.episodes_path.exists():
             return []
-        return [
-            json.loads(line)
-            for line in self.episodes_path.read_text(encoding="utf-8").splitlines()
-            if line.strip()
-        ]
+        # Only physical record endings delimit JSONL. U+0085 and U+2028 can
+        # occur inside a valid model-generated JSON string.
+        with self.episodes_path.open(encoding="utf-8") as stream:
+            return [json.loads(line) for line in stream if line.strip()]
 
     def append_episode(self, episode: dict):
         existing = self.load_episodes()

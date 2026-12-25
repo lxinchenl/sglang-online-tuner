@@ -1,0 +1,575 @@
+{
+  "toolagent_06b_samecard": {
+    "ta_fixed": {
+      "ok": 4857,
+      "planned": 4857,
+      "fail": 0,
+      "restarts": 0,
+      "clk": 2682.0,
+      "temp": 78.0,
+      "switches": 0,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "joint_slo_pct": 71.28,
+      "ttft_slo_pct": 80.5,
+      "tpot_slo_pct": 90.55,
+      "j2": 2.673,
+      "j2_norm": 1.898,
+      "ttft_p50_ms": 773.2,
+      "ttft_p95_ms": 5909.9,
+      "ttft_p99_ms": 10203.4,
+      "e2e_p95_ms": 10750.7,
+      "tpot_p99_ms": 221.9,
+      "itl_p99_ms": 164.5,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "llm_lat_p50_s": null
+    },
+    "ta_rule": {
+      "ok": 4857,
+      "planned": 4857,
+      "fail": 0,
+      "restarts": 0,
+      "clk": 2683.2,
+      "temp": 76.0,
+      "switches": 31,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "joint_slo_pct": 60.2,
+      "ttft_slo_pct": 62.67,
+      "tpot_slo_pct": 97.3,
+      "j2": 8.956,
+      "j2_norm": 7.016,
+      "ttft_p50_ms": 1057.5,
+      "ttft_p95_ms": 21963.8,
+      "ttft_p99_ms": 35646.9,
+      "e2e_p95_ms": 22621.8,
+      "tpot_p99_ms": 118.8,
+      "itl_p99_ms": 99.8,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "llm_lat_p50_s": null
+    },
+    "ta_bo": {
+      "ok": 4857,
+      "planned": 4857,
+      "fail": 0,
+      "restarts": 0,
+      "clk": 2681.8,
+      "temp": 77.0,
+      "switches": 13,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "joint_slo_pct": 54.05,
+      "ttft_slo_pct": 61.68,
+      "tpot_slo_pct": 91.21,
+      "j2": 10.979,
+      "j2_norm": 8.717,
+      "ttft_p50_ms": 1209.7,
+      "ttft_p95_ms": 26475.1,
+      "ttft_p99_ms": 52816.7,
+      "e2e_p95_ms": 26715.0,
+      "tpot_p99_ms": 533.6,
+      "itl_p99_ms": 108.9,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "llm_lat_p50_s": null
+    },
+    "ta_bandit": {
+      "ok": 4857,
+      "planned": 4857,
+      "fail": 0,
+      "restarts": 0,
+      "clk": 2680.8,
+      "temp": 79.0,
+      "switches": 16,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "joint_slo_pct": 54.21,
+      "ttft_slo_pct": 60.24,
+      "tpot_slo_pct": 93.64,
+      "j2": 7.937,
+      "j2_norm": 6.237,
+      "ttft_p50_ms": 1268.7,
+      "ttft_p95_ms": 13847.1,
+      "ttft_p99_ms": 37908.5,
+      "e2e_p95_ms": 19001.0,
+      "tpot_p99_ms": 242.5,
+      "itl_p99_ms": 138.4,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "llm_lat_p50_s": null
+    },
+    "ta_gptuner": {
+      "ok": 4857,
+      "planned": 4857,
+      "fail": 0,
+      "restarts": 0,
+      "clk": 2681.8,
+      "temp": 78.0,
+      "switches": 14,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "joint_slo_pct": 54.23,
+      "ttft_slo_pct": 59.36,
+      "tpot_slo_pct": 94.42,
+      "j2": 11.32,
+      "j2_norm": 9.129,
+      "ttft_p50_ms": 1519.0,
+      "ttft_p95_ms": 22302.6,
+      "ttft_p99_ms": 50446.6,
+      "e2e_p95_ms": 26240.3,
+      "tpot_p99_ms": 360.5,
+      "itl_p99_ms": 102.7,
+      "llm_calls": 1,
+      "llm_err": 0,
+      "prompt_tokens": 784,
+      "completion_tokens": 635,
+      "llm_lat_p50_s": 2.67
+    },
+    "ta_naive": {
+      "ok": 4857,
+      "planned": 4857,
+      "fail": 0,
+      "restarts": 0,
+      "clk": 2681.2,
+      "temp": 77.0,
+      "switches": 15,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "joint_slo_pct": 29.5,
+      "ttft_slo_pct": 31.6,
+      "tpot_slo_pct": 97.57,
+      "j2": 25.852,
+      "j2_norm": 20.339,
+      "ttft_p50_ms": 16019.3,
+      "ttft_p95_ms": 52611.8,
+      "ttft_p99_ms": 60274.6,
+      "e2e_p95_ms": 56318.1,
+      "tpot_p99_ms": 163.8,
+      "itl_p99_ms": 78.3,
+      "llm_calls": 29,
+      "llm_err": 0,
+      "prompt_tokens": 27438,
+      "completion_tokens": 8763,
+      "llm_lat_p50_s": 1.95
+    },
+    "ta_guardtune_deepseek": {
+      "ok": 4857,
+      "planned": 4857,
+      "fail": 0,
+      "restarts": 0,
+      "clk": 2681.5,
+      "temp": 77.0,
+      "switches": 16,
+      "commits": 3,
+      "post_commit_rollbacks": 1,
+      "tier1_rollbacks": 2,
+      "joint_slo_pct": 73.79,
+      "ttft_slo_pct": 78.16,
+      "tpot_slo_pct": 95.2,
+      "j2": 3.632,
+      "j2_norm": 2.662,
+      "ttft_p50_ms": 706.8,
+      "ttft_p95_ms": 7085.2,
+      "ttft_p99_ms": 14325.2,
+      "e2e_p95_ms": 12237.1,
+      "tpot_p99_ms": 128.9,
+      "itl_p99_ms": 124.4,
+      "llm_calls": 21,
+      "llm_err": 1,
+      "prompt_tokens": 137548,
+      "completion_tokens": 13804,
+      "llm_lat_p50_s": 5.85
+    },
+    "ta_guardtune_gpt62sol": {
+      "ok": 4857,
+      "planned": 4857,
+      "fail": 0,
+      "restarts": 0,
+      "clk": 2680.8,
+      "temp": 78.0,
+      "switches": 9,
+      "commits": 2,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "joint_slo_pct": 73.09,
+      "ttft_slo_pct": 77.35,
+      "tpot_slo_pct": 94.44,
+      "j2": 3.029,
+      "j2_norm": 2.131,
+      "ttft_p50_ms": 738.1,
+      "ttft_p95_ms": 6964.2,
+      "ttft_p99_ms": 11620.3,
+      "e2e_p95_ms": 11589.7,
+      "tpot_p99_ms": 142.6,
+      "itl_p99_ms": 124.0,
+      "llm_calls": 19,
+      "llm_err": 0,
+      "prompt_tokens": 241695,
+      "completion_tokens": 21222,
+      "llm_lat_p50_s": 16.53
+    }
+  },
+  "conv_to_tool_06b_samecard": {
+    "c2t_fixed": {
+      "ok": 3366,
+      "planned": 3366,
+      "fail": 0,
+      "restarts": 0,
+      "clk": 2681.3,
+      "temp": 78.0,
+      "switches": 0,
+      "commits": 0,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "joint_slo_pct": 71.45,
+      "ttft_slo_pct": 78.19,
+      "tpot_slo_pct": 93.2,
+      "j2": 3.267,
+      "j2_norm": 2.249,
+      "ttft_p50_ms": 723.6,
+      "ttft_p95_ms": 7131.0,
+      "ttft_p99_ms": 12356.3,
+      "e2e_p95_ms": 12033.6,
+      "tpot_p99_ms": 207.1,
+      "itl_p99_ms": 148.8,
+      "llm_calls": 0,
+      "llm_err": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "llm_lat_p50_s": null
+    },
+    "c2t_cold": {
+      "ok": 3366,
+      "planned": 3366,
+      "fail": 0,
+      "restarts": 0,
+      "clk": 2680.0,
+      "temp": 79.0,
+      "switches": 17,
+      "commits": 2,
+      "post_commit_rollbacks": 1,
+      "tier1_rollbacks": 0,
+      "joint_slo_pct": 73.83,
+      "ttft_slo_pct": 75.97,
+      "tpot_slo_pct": 97.24,
+      "j2": 3.862,
+      "j2_norm": 2.706,
+      "ttft_p50_ms": 716.4,
+      "ttft_p95_ms": 9949.6,
+      "ttft_p99_ms": 13876.1,
+      "e2e_p95_ms": 13146.3,
+      "tpot_p99_ms": 116.9,
+      "itl_p99_ms": 116.4,
+      "llm_calls": 12,
+      "llm_err": 0,
+      "prompt_tokens": 79526,
+      "completion_tokens": 10062,
+      "llm_lat_p50_s": 5.57
+    },
+    "c2t_warm": {
+      "ok": 3366,
+      "planned": 3366,
+      "fail": 0,
+      "restarts": 0,
+      "clk": 2678.8,
+      "temp": 77.0,
+      "switches": 13,
+      "commits": 0,
+      "post_commit_rollbacks": 1,
+      "tier1_rollbacks": 0,
+      "joint_slo_pct": 72.99,
+      "ttft_slo_pct": 74.33,
+      "tpot_slo_pct": 98.63,
+      "j2": 3.874,
+      "j2_norm": 2.659,
+      "ttft_p50_ms": 778.1,
+      "ttft_p95_ms": 8457.9,
+      "ttft_p99_ms": 15333.9,
+      "e2e_p95_ms": 13269.2,
+      "tpot_p99_ms": 114.7,
+      "itl_p99_ms": 92.2,
+      "llm_calls": 15,
+      "llm_err": 0,
+      "prompt_tokens": 102979,
+      "completion_tokens": 11225,
+      "llm_lat_p50_s": 3.76
+    },
+    "c2t_train_15m": {
+      "ok": 1538,
+      "planned": 1538,
+      "fail": 0,
+      "restarts": 0,
+      "clk": 2681.9,
+      "temp": 78.0,
+      "switches": 7,
+      "commits": 1,
+      "post_commit_rollbacks": 0,
+      "tier1_rollbacks": 0,
+      "joint_slo_pct": 95.25,
+      "ttft_slo_pct": 95.71,
+      "tpot_slo_pct": 99.54,
+      "j2": 1.267,
+      "j2_norm": 0.832,
+      "ttft_p50_ms": 470.6,
+      "ttft_p95_ms": 2831.6,
+      "ttft_p99_ms": 5157.6,
+      "e2e_p95_ms": 8728.1,
+      "tpot_p99_ms": 89.3,
+      "itl_p99_ms": 100.9,
+      "llm_calls": 11,
+      "llm_err": 1,
+      "prompt_tokens": 63449,
+      "completion_tokens": 11706,
+      "llm_lat_p50_s": 4.71
+    }
+  },
+  "significance": {
+    "ta_deepseek_vs_all": [
+      {
+        "comparison": "DeepSeek-Flash vs ta_fixed",
+        "n": 4857,
+        "delta_pp": 2.51,
+        "ci95": [
+          1.38,
+          3.62
+        ],
+        "wins_losses": [
+          474,
+          352
+        ],
+        "mcnemar_p": 2.5522553380787924e-05,
+        "wilcoxon_tpot_p": 6.321759678145749e-25
+      },
+      {
+        "comparison": "DeepSeek-Flash vs ta_rule",
+        "n": 4857,
+        "delta_pp": 13.59,
+        "ci95": [
+          12.25,
+          14.93
+        ],
+        "wins_losses": [
+          932,
+          272
+        ],
+        "mcnemar_p": 1.9837498809674866e-80,
+        "wilcoxon_tpot_p": 1.777686251141747e-07
+      },
+      {
+        "comparison": "DeepSeek-Flash vs ta_bo",
+        "n": 4857,
+        "delta_pp": 19.74,
+        "ci95": [
+          18.3,
+          21.19
+        ],
+        "wins_losses": [
+          1205,
+          246
+        ],
+        "mcnemar_p": 1.426007058396819e-139,
+        "wilcoxon_tpot_p": 0.0010086828335670345
+      },
+      {
+        "comparison": "DeepSeek-Flash vs ta_bandit",
+        "n": 4857,
+        "delta_pp": 19.58,
+        "ci95": [
+          18.18,
+          20.96
+        ],
+        "wins_losses": [
+          1157,
+          206
+        ],
+        "mcnemar_p": 5.110109446795603e-146,
+        "wilcoxon_tpot_p": 1.980338014400726e-11
+      },
+      {
+        "comparison": "DeepSeek-Flash vs ta_gptuner",
+        "n": 4857,
+        "delta_pp": 19.56,
+        "ci95": [
+          18.1,
+          20.98
+        ],
+        "wins_losses": [
+          1180,
+          230
+        ],
+        "mcnemar_p": 6.33034144171061e-141,
+        "wilcoxon_tpot_p": 4.218719095980947e-13
+      },
+      {
+        "comparison": "DeepSeek-Flash vs ta_naive",
+        "n": 4857,
+        "delta_pp": 44.29,
+        "ci95": [
+          42.78,
+          45.75
+        ],
+        "wins_losses": [
+          2213,
+          62
+        ],
+        "mcnemar_p": 0.0,
+        "wilcoxon_tpot_p": 0.024300375091259634
+      }
+    ],
+    "ta_gpt62sol_vs_all": [
+      {
+        "comparison": "GPT-6.2-Sol vs ta_fixed",
+        "n": 4857,
+        "delta_pp": 1.81,
+        "ci95": [
+          0.68,
+          2.94
+        ],
+        "wins_losses": [
+          454,
+          366
+        ],
+        "mcnemar_p": 0.0023801822716123726,
+        "wilcoxon_tpot_p": 1.1769908133766468e-19
+      },
+      {
+        "comparison": "GPT-6.2-Sol vs ta_rule",
+        "n": 4857,
+        "delta_pp": 12.89,
+        "ci95": [
+          11.53,
+          14.23
+        ],
+        "wins_losses": [
+          912,
+          286
+        ],
+        "mcnemar_p": 6.918455609484491e-73,
+        "wilcoxon_tpot_p": 0.0016645191435259634
+      },
+      {
+        "comparison": "GPT-6.2-Sol vs ta_bo",
+        "n": 4857,
+        "delta_pp": 19.04,
+        "ci95": [
+          17.67,
+          20.42
+        ],
+        "wins_losses": [
+          1125,
+          200
+        ],
+        "mcnemar_p": 3.765930799025805e-142,
+        "wilcoxon_tpot_p": 3.6295676725888806e-06
+      },
+      {
+        "comparison": "GPT-6.2-Sol vs ta_bandit",
+        "n": 4857,
+        "delta_pp": 18.88,
+        "ci95": [
+          17.58,
+          20.22
+        ],
+        "wins_losses": [
+          1083,
+          166
+        ],
+        "mcnemar_p": 4.092840927848682e-148,
+        "wilcoxon_tpot_p": 7.329556530878813e-08
+      },
+      {
+        "comparison": "GPT-6.2-Sol vs ta_gptuner",
+        "n": 4857,
+        "delta_pp": 18.86,
+        "ci95": [
+          17.44,
+          20.28
+        ],
+        "wins_losses": [
+          1135,
+          219
+        ],
+        "mcnemar_p": 1.7218057050704907e-136,
+        "wilcoxon_tpot_p": 3.675063142855862e-07
+      },
+      {
+        "comparison": "GPT-6.2-Sol vs ta_naive",
+        "n": 4857,
+        "delta_pp": 43.59,
+        "ci95": [
+          42.12,
+          45.07
+        ],
+        "wins_losses": [
+          2191,
+          74
+        ],
+        "mcnemar_p": 0.0,
+        "wilcoxon_tpot_p": 0.6563919912995128
+      }
+    ],
+    "c2t": [
+      {
+        "comparison": "c2t_cold vs c2t_fixed",
+        "n": 3366,
+        "delta_pp": 2.38,
+        "ci95": [
+          0.95,
+          3.83
+        ],
+        "wins_losses": [
+          333,
+          253
+        ],
+        "mcnemar_p": 0.0011006075054819876,
+        "wilcoxon_tpot_p": 7.069503491051531e-24
+      },
+      {
+        "comparison": "c2t_warm vs c2t_fixed",
+        "n": 3366,
+        "delta_pp": 1.54,
+        "ci95": [
+          0.15,
+          3.0
+        ],
+        "wins_losses": [
+          332,
+          280
+        ],
+        "mcnemar_p": 0.03925033046769265,
+        "wilcoxon_tpot_p": 4.113051346490586e-24
+      },
+      {
+        "comparison": "c2t_warm vs c2t_cold",
+        "n": 3366,
+        "delta_pp": -0.83,
+        "ci95": [
+          -2.05,
+          0.45
+        ],
+        "wins_losses": [
+          213,
+          241
+        ],
+        "mcnemar_p": 0.20509351391160385,
+        "wilcoxon_tpot_p": 0.2324354670359583
+      }
+    ]
+  }
+}
